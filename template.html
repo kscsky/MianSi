@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent 面试图解 · 从理解到追问</title>
+<style>
+*{box-sizing:border-box}body{--ink:#173933;--teal:#006957;--rust:#b64120;--line:#d6d7ca;--paper:#fbfaf3;margin:0;background:#eeeee4;color:var(--ink);font:15px/1.6 "Microsoft YaHei",sans-serif}button,select{cursor:pointer;font:inherit;color:inherit;background:none;border:0;border-radius:7px;padding:6px 10px}button:hover,select:hover{background:#dde7d9}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:3px solid #d88e4d}
+header,.flex,.transport,.brand,.tabs,.row{display:flex;align-items:center;gap:10px}header{height:66px;justify-content:space-between;padding:0 3vw;background:#163b34;color:#fffef0}header button{font-size:14px}header button:hover{background:#34584e}.brand{font-weight:bold;letter-spacing:1px;font-size:18px}.brand svg{width:33px}.brand small{font:11px monospace;color:#b7d8c3;letter-spacing:2px;border-left:1px solid #68887d;padding-left:18px;margin-left:8px}main{display:grid;grid-template-columns:235px minmax(0,1fr);max-width:1430px;margin:0 auto;gap:26px;padding:22px 3vw 38px}aside{padding-top:6px}.row{justify-content:space-between}#list{display:grid;gap:3px;margin:12px 0}#list button{text-align:left;display:grid;align-items:center;grid-template-columns:25px 1fr auto;gap:5px;padding:9px 10px;font-weight:600;font-size:14px}small,.muted{color:#556c62;font-size:12px}.mono,#list i,#list small{font:12px Consolas,monospace;letter-spacing:.4px}#list i{color:var(--rust)}#list button.on,.primary{background:var(--teal);color:white}#list button.on *{color:white}.primary:hover{background:#124639}.label{font:700 12px Consolas,monospace;letter-spacing:1px;color:var(--rust)}.rule{height:4px;border-radius:5px;background:#d0d5c8;margin-top:11px}.rule div{background:var(--teal);height:100%}article{min-width:0}.topline{margin:1px 0 9px}.topline button{font-size:13px;border:1px solid #bac7b9}.topline button.active{background:#d3e6d9;color:#155843}.sheet{background:var(--paper);border:1px solid #cfd2c0;border-radius:14px;box-shadow:0 4px 12px #1d392509;overflow:hidden}.heading{padding:20px 26px 12px}.heading h1{font-size:clamp(21px,2.15vw,33px);line-height:1.4;letter-spacing:-.5px;margin:3px 0 14px}.tabs{gap:6px}.tabs button{flex:1;padding:7px 1px;border-radius:0;font-size:14px;border-bottom:3px solid #dddcd0;color:#617269;white-space:nowrap}.tabs button.on{color:var(--rust);border-color:var(--rust);font-weight:bold;background:#f7ece0}.diagram{background-image:radial-gradient(#b0bba36b .8px,transparent .9px);background-size:16px 16px;position:relative;padding:0 10px}.diagram svg{display:block;max-height:315px;width:100%;margin:auto}.diagram text{font:600 17px "Microsoft YaHei",sans-serif;fill:var(--ink)}.diagram .sm{font:14px "Microsoft YaHei",sans-serif;fill:#546e65}.diagram .hot{fill:#fbe2cb;stroke:#c25128}.diagram .dot{stroke-dasharray:7 6;animation:flow 1.7s linear infinite}.paused .dot{animation-play-state:paused}@keyframes flow{to{stroke-dashoffset:-52}}.diagram .big{font:bold 28px Consolas,monospace;fill:var(--rust)}.note{padding:15px 26px 19px;min-height:152px;border-top:1px solid var(--line)}#cue{font-size:19px;margin:0 0 6px}#body{line-height:1.85;font-size:16px;margin:0;color:#263d36}mark{background:#f9e5b8;color:inherit;border-radius:3px}footer{background:#163b34;color:#fff;padding:11px 22px 13px}footer button:hover,footer select:hover{background:#386058}footer option{background:#163b34}input{accent-color:#cb5b31;cursor:pointer}#seek{margin:0;width:100%;accent-color:#f3bc71}.transport{justify-content:space-between}.transport button{padding:5px 10px}#play{background:#f7c57f;color:#19372e;min-width:102px;font-weight:bold}.transport .mono{color:#dbe7d7}details{border:1px solid #cbd0bf;border-radius:10px;margin-top:14px;padding:11px 18px;background:#f9f8f1}summary{cursor:pointer;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9eee3;padding:12px;color:#1f5646;border-radius:8px}a{color:var(--teal)}#lab{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;padding:6px;font-size:13px}#lab:empty{display:none}#lab button{border:1px solid var(--line);padding:4px 10px}#lab button.sel{background:#dbebdf}#lab strong{color:var(--rust)}.help{border-top:1px solid var(--line);padding:13px 5px;font-size:13px;color:#53635b}#showList{display:none}#hint{color:#ffdeac}#reveal{margin-top:10px}dialog{max-width:min(700px,93vw);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:13px;padding:25px}dialog::backdrop{background:#0b332baa}dialog h3{margin:16px 0 4px}dialog p{margin:4px 0 10px}#close{position:sticky;float:right;top:0}#whole{font-size:12px}.review{color:var(--rust)}[hidden]{display:none!important}
+@media(max-width:1050px){main{grid-template-columns:190px minmax(0,1fr);gap:15px;padding:16px}#list button{padding:8px 5px;font-size:13px;grid-template-columns:21px 1fr auto}.heading,.note{padding:15px}.transport{gap:3px}.transport .flex{gap:2px}.transport button,select{padding:4px 6px}}
+@media(max-width:850px){main{display:block;padding:10px}aside{display:none}aside.open{display:block}#list{grid-template-columns:1fr 1fr}#showList{display:inline}.brand small,#whole,.help{display:none}header{height:56px}.brand{font-size:15px;letter-spacing:0}.brand svg{width:23px}.topline{flex-wrap:wrap}.tabs button{font-size:12px}.tabs{gap:2px}.heading{padding:13px 12px 6px}.heading h1{font-size:21px}.note{padding:13px 15px;min-height:175px}#cue{font-size:17px}#body{font-size:15px}.transport{flex-wrap:wrap;font-size:13px}footer{padding:10px}.diagram{padding:0}.diagram svg{max-height:none}.brand,.flex,header{gap:4px}#list small{display:none}#play{min-width:75px}.mono{font-size:11px}#clock{order:3}header button{padding:5px}#mode{font-size:12px}#lab{font-size:12px}.diagram .sm{font-size:17px}}
+
+#ribbon{font-size:13px;padding:8px 18px;text-align:center;background:#e9f1e7;letter-spacing:.4px;color:#205044}
+#ribbon:empty{display:none}#zoom{display:none}
+@media (min-width:851px) and (max-height:810px){header{height:52px}main{padding-top:12px}.heading{padding:10px 20px 6px}.heading h1{margin-bottom:5px}.note{min-height:135px;padding:12px 20px}.diagram svg{max-height:245px}#list button{padding-top:6px;padding-bottom:6px}#body{font-size:15px}footer{padding:5px 18px 10px}#cue{font-size:17px}}
+@media(max-width:850px){#zoom{display:block;color:var(--teal);font-size:12px;padding:3px 7px;margin:0 auto}#zoom[hidden]{display:none}#diagram.zoomed{overflow:auto}#diagram.zoomed svg{width:740px}#ribbon{font-size:12px}.topline+.sheet+.row{flex-direction:column}#guide{font-size:12px;min-width:116px}}
+
+body{--ink:#1c283b;--teal:#1d2c41;--paper:#f7f2e5;--line:#d8d2c4;--rust:#ac4319;background:#e9e6df}header,footer{background:#192338}header{height:58px}.brand small,.transport .mono{color:#ccd6dd}main{max-width:1550px;padding:14px 2.5vw;gap:22px;grid-template-columns:226px minmax(0,1fr)}.sheet{border-radius:12px;border:1px solid #aaa697;background:#f7f2e5}.sheet:fullscreen{display:flex;flex-direction:column;justify-content:center;overflow:auto}.sheet:fullscreen #screen{flex:1;display:flex;flex-direction:column;justify-content:center}.sheet:fullscreen .diagram svg{max-height:49vh}.sheet:fullscreen #walk{font-size:min(1.3vw,2.45vh);padding:2vh 4vw}.sheet:fullscreen .note{padding:15px 6vw;font-size:20px;min-height:138px}.sheet:fullscreen .note #body{font-size:20px}.sheet:fullscreen footer{flex-shrink:0}.heading{padding:14px 22px 6px}.heading h1{font-size:clamp(20px,2vw,30px);margin:0 0 10px;display:inline;background:linear-gradient(transparent 52%,#ffe17b 52%,#ffe17b 95%,transparent 95%)}.tabs{margin-top:10px}.tabs button{border-bottom:0;border-radius:20px;font-weight:bold;color:#435060;font-size:14px}.tabs button.on,#play{background:#ffda54;color:#182238}.tabs button:hover{background:#ece6d6}#screen{background-image:linear-gradient(#4b5f690d 1px,transparent 1px),linear-gradient(90deg,#4b5f690d 1px,transparent 1px);background-size:23px 23px;position:relative;padding:4px 0 0}.diagram{background:none}.diagram svg{max-height:clamp(208px,33vh,367px)}.diagram .reading{stroke:#dc5621!important;stroke-width:3px!important;filter:drop-shadow(0 2px 2px #f3ba66)}.diagram rect,.diagram circle{transition:opacity .3s,stroke .25s}.diagram .dot{stroke-dasharray:8 5}#sequence{display:flex;justify-content:center;gap:8px;padding:5px 12px 10px;min-height:43px}#sequence:empty{display:none}#sequence button{padding:4px 12px;background:#fffdf6;border:1px solid #a9adac;font-weight:bold;font-size:13px;transition:.25s}#sequence .here{background:#ffda54;box-shadow:2px 2px #1b2639;border-color:#192338;transform:translateY(-2px)}.note{padding:10px 22px;min-height:133px;background:#fffdf7;position:relative}.note:before{content:"";position:absolute;left:0;top:-2px;width:var(--seen,0%);height:3px;background:#efae33}#body{font-size:16px;line-height:1.75;color:#1b273a}#cue{font-size:17px;margin-bottom:4px}mark{background:#ffea92}.coding :is(#diagram,#lab,#reply),.anim :is(#walk,#reply),.oral :is(#diagram,#lab,#walk),#walk,#reply{display:none}#screen.coding #walk{display:grid;grid-template-columns:60% 1fr;align-items:center;gap:3%;padding:12px 2.6%;min-height:clamp(255px,37vh,400px);font-size:clamp(12px,1.08vw,18px)}#ide{background:#1c2436;color:#fcfbef;box-shadow:4px 5px #1a243829;border:1.6px solid #0c1826;padding:9px 0 13px;border-radius:10px;min-width:0;animation:pop .3s}.cap{font:12px/2 monospace;color:#b7c0ce;padding:0 13px 6px}.cap i{display:inline-block;vertical-align:middle;height:9px;width:9px;margin-right:5px;border-radius:50%;background:#ef7157}.cap i:nth-child(2){background:#f3cd52}.cap i:nth-child(3){background:#81c98d}.line{font:1em/1.7 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:0 5px 0 3.2em;position:relative;border-left:4px solid transparent;transition:background .2s,opacity .2s}.line em{font-style:normal;position:absolute;left:.75em;color:#9da6b6;font-size:.9em}.line.future{opacity:.63}.line.lit{background:#ffd84d27;border-left-color:#ffda54}.lit em{color:#ffda54}.str{color:#a4e5b9}.num{color:#ffae85}.fn{color:#85dcf3}.kw{color:#ddb1fc}#values{display:grid;gap:8px}.tracehead{font-weight:700}.tracehead small{font-weight:400;margin-left:8px}.val{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:9px 11px;min-height:45px;background:#fffdf7;border:1.5px solid #253041;border-radius:8px;transition:.2s}.val strong{font:700 1em/1.4 Consolas,monospace;overflow-wrap:anywhere;text-align:right}.val small{color:#313e53;flex-shrink:0}.val.waiting{opacity:.55;border-style:dashed}.waiting strong{visibility:hidden}.val.active{background:#ffe27b;box-shadow:3px 3px #1d2537;animation:pop .35s}.val.past{background:#dcf0e6}@keyframes pop{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+#screen.oral #reply{display:block;min-height:clamp(270px,38vh,380px);padding:12px 5%}#ribbon{background:#eee3c9;color:#273444}.oralhead{font-size:clamp(17px,1.6vw,25px);font-weight:bold;margin:8px 0 14px}.oralhead span{background:#22334c;color:white;padding:4px 12px;border-radius:5px;margin-right:12px;font-size:14px}.point{display:flex;gap:14px;margin:8px 0;padding:8px 14px;align-items:center;border:1px solid #9fa6aa;background:#fffdf6;border-radius:7px;transition:.25s}.point.current{background:#fff0b5;border-color:#263145;box-shadow:3px 3px #263145}.point.coming{opacity:.35}.point b{color:#a03e18;font-family:Consolas,monospace}
+#groups{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:14px}#groups button{font-size:12px;border:1px solid #c4c0b3;padding:6px 0}#groups .chosen{background:#ffdb5e;color:#192338;border-color:#192338;font-weight:700}#list button{font-size:14px;padding:8px 6px}#list{max-height:58vh;overflow:auto;scrollbar-width:thin}#list i{font-weight:bold}#list button:hover:not(.on){background:#fcf9ef}#reading{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:12px;padding:10px 0 0}#reading a{text-decoration:underline;text-underline-offset:3px}#download{margin-left:auto;background:#fffdf6;border:1px solid #bbb6ac}footer{padding:8px 16px 11px}#lab button.sel{background:#d2e8dd;border-color:#26463e}
+@media(max-width:1150px){main{padding:12px;gap:12px;grid-template-columns:194px minmax(0,1fr)}#screen.coding #walk{font-size:12px}}
+@media(max-width:850px){.tabs button{font-size:12px}.sheet .heading{padding:12px}.note{min-height:152px;padding:10px 13px}#screen.coding #walk{display:flex;flex-direction:column;align-items:stretch;gap:10px;font-size:clamp(10.8px,2.9vw,15px);padding:9px}#values{grid-template-columns:1fr 1fr;gap:6px}.tracehead{display:none}.val{display:block;padding:5px 9px}.val strong{display:block;text-align:left;font-size:12px}#sequence{gap:4px;flex-wrap:wrap}#sequence button{font-size:11px;padding:3px 5px}.sheet:fullscreen #screen{display:block}.line{line-height:1.6}.point{padding:6px 9px;margin:6px 0;font-size:13px;gap:6px}.transport{font-size:12px}#list{max-height:48vh}.sheet:fullscreen .note #body{font-size:15px}#body{font-size:15px}main{padding:8px}#reading{font-size:12px}#groups{grid-template-columns:repeat(4,1fr)}#list button{font-size:13px}.topline{margin-bottom:6px}}
+@media(max-width:400px){.tabs button{font-size:11px;letter-spacing:-.5px}.tabs{gap:0}.sheet .heading{padding:10px 6px}.transport{justify-content:center;gap:7px}#groups{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+<body class="paused">
+<header><div class="brand"><svg viewBox="0 0 36 36" fill="none" stroke="#ffcd88" stroke-width="2.4"><path d="M5 7H19L30 18 19 29H5M5 7V29"/><circle cx="5" cy="7" r="3" fill="#ffcd88"/><circle cx="5" cy="29" r="3" fill="#ffcd88"/><circle cx="30" cy="18" r="3" fill="#ffcd88"/></svg>Agent 面试图解<small>MIANSI / FIELD NOTES</small></div><div class="flex"><span id="whole"></span><button id="showList">目录</button><button id="mode">进入模拟面试</button></div></header>
+<main><aside id="side"><div class="row"><b>课程目录</b><small id="progress"></small></div><div class="rule"><div id="bar"></div></div><div id="groups"></div><nav id="list"></nav><div class="help">空格　播放 / 暂停<br>← →　快退 / 快进 5 秒<br>R　　 重听当前段<br><br>先理解原理，再试着脱稿回答。<br>进度仅保存在当前浏览器。</div></aside>
+<article>
+<div class="row topline"><span class="label" id="topic"></span><div class="flex"><button id="star">☆ 待复习</button><button id="notes">本章讲义</button></div></div>
+<div class="sheet"><div class="heading"><h1 id="title"></h1><div id="tabs" class="tabs"></div></div>
+<div id="screen"><div id="walk"></div><div id="reply"></div><div class="diagram" id="diagram"></div><button id="zoom">放大图解 ↗</button><div id="lab"></div><div id="sequence"></div><div id="ribbon"></div></div>
+<section class="note"><h2 id="cue"></h2><div id="body"></div><button class="primary" id="reveal" hidden>看参考回答并听讲解</button></section>
+<footer><input type="range" id="seek" min="0" max="1000" value="0" aria-label="章节进度"><div class="transport"><div class="flex"><button id="prev">◀ 上一段</button><button id="play">▶ 开始学习</button><button id="next">下一段 ▶</button></div><span id="clock" class="mono"></span><div class="flex"><button id="fs" title="全屏 F">⛶</button><button id="again">重听</button><select id="speed" aria-label="播放速度"><option>0.8×</option><option selected>1×</option><option>1.2×</option><option>1.5×</option><option>1.8×</option></select><button id="auto">连播 ✓</button></div></div><div id="hint"></div></footer></div>
+<div id="reading"></div><details id="extra"><summary>动手验证 · <span id="exTitle"></span></summary><div id="exBody"></div></details>
+<div class="row" style="margin:12px 0"><small>BOSS 岗位 × 牛客考点　·　数字均为教学示例</small><button id="guide">答题模板与来源 ↗</button></div>
+</article></main>
+<dialog id="modal"><button class="primary" id="close">关闭 ×</button><div id="content"></div></dialog>
+<script>
+const D=/*DATA*/, $=s=>document.getElementById(s), S=['是什么','原理','代码演示','怎么用','面试主答','追问一','追问二'],T=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'), total=c=>c.scenes.reduce((a,s)=>a+s.duration,0);
+const ink='#173933',green='#096853',red='#b74620',mint='#deeee2',sand='#fff5dc';
+let ch=0,k=0,focus=0,exam=false,hidden=false,auto=true,done=[],stars=[],opt=0,a=new Audio(),rate=1;
+try{let p=JSON.parse(localStorage.getItem('mian-v2')||localStorage.getItem('mian-v1')||'{}');ch=p.ch??13;k=p.k||0;done=p.done||[];stars=p.stars||[];if(p.ch!=null&&!localStorage.getItem('mian-v2')){if(k>=2)k++;done=done.map(i=>Math.floor(i/6)*7+i%6+(i%6>=2?1:0))}}catch{}
+function save(){try{localStorage.setItem('mian-v2',JSON.stringify({ch,k,done,stars}))}catch{}}
+function txt(x,y,v,c='',anchor='middle'){return '<text x="'+x+'" y="'+y+'" class="'+c+'" text-anchor="'+anchor+'">'+v+'</text>'}
+function box(x,y,w,h,fill=mount(),stroke=green,r=10,cl=''){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.6" rx="'+r+'" class="'+cl+'"/>'}
+function mount(){return '#fffdf5'}
+function path(d,active=true,arrow=true,color=green){return '<path d="'+d+'" stroke="'+color+'" stroke-width="2" fill="none" '+(arrow?'marker-end="url(#arr)"':'')+' class="'+(active?'dot':'')+'"/>'}
+function node(x,y,name,small='',w=158,h=66,on=false){return box(x-w/2,y-h/2,w,h,on?'#ffe4c8':mount(),on?red:green)+txt(x,y+(small?-4:6),name)+(small?txt(x,y+19,small,'sm'):'')}
+function circle(x,y,r,fill,stroke=green){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="'+stroke+'" fill="'+fill+'" stroke-width="2"/>'}
+function arrow(x,y,u,v,on=true){return path('M'+x+' '+y+' L'+u+' '+v,on)}
+const labs=[['有依据','疑似异常','证据不足'],['有新证据','重复动作','预算耗尽'],['只看关键词','只看向量','双路融合'],['原始排序','重排之后'],['HNSW 图','IVFFlat 分桶'],['允许查询','越权拦截'],['引用明确','归属不明'],['首次成功','重试成功','重试耗尽'],['正常调用','重复调用','上下文过长'],['常态','少量长尾','整体变慢'],['命中 1 份','命中 2 份','命中 3 份'],['阈值 0.6','阈值 0.8','阈值 0.9'],['直接回复率','独立解决率','占全部咨询']];
+const tips=[
+'流程复杂度 → 状态与分支 → 恢复代价 → 普通函数的适用范围',
+'选动作 → 读结果 → 判断信息增量 → 设置退出条件',
+'精确字段 → 语义改写 → 排名融合 → 分组对照',
+'候选覆盖 → 联合打分 → 前排质量 → 延迟预算',
+'精确基线 → 图与分桶 → 召回与成本 → 执行计划',
+'模型表达意图 → 应用授权 → 服务执行 → 结果脱敏',
+'商户隔离 → 话题关联 → 最小上下文 → 歧义澄清',
+'错误分类 → 退避预算 → 写操作去重 → 未知结果核对',
+'先定位请求 → 看调用次数 → 拆输入输出 → 复核质量',
+'排序定义 → 直方图估算 → 业务基线 → 告警持续时间',
+'固定样本 → 分清分母 → 分阶段归因 → 回归测试',
+'分数来源 → 人工标注 → 准确率与覆盖率 → 风险规则',
+'咨询去重 → 确认分母 → 区分答复与解决 → 保留证据'
+];
+const defaults=[1,0,2,1,0,0,0,1,1,1,1,1,1];
+
+$('zoom').onclick=()=>{$('zoom').textContent=$('diagram').classList.toggle('zoomed')?'左右滑动查看 · 缩小 ↙':'放大图解 ↗'};
+function draw(){
+if(stage())return;
+$('zoom').hidden=hidden;
+$('ribbon').textContent=!hidden&&k>=4?'回答线索　'+tips[ch]:'';
+
+let z='',o=opt,f=focus,lab='',N=(...p)=>z+=node(...p),L=(...p)=>z+=arrow(...p),B=(...p)=>z+=box(...p),X=(...p)=>z+=txt(...p),P=(...p)=>z+=path(...p);
+let pill=(x,y,t,i,w=146)=>N(x,y,t,'',w,43,f===i);
+if(hidden){
+ X(410,58,'先说出你的判断，再解释为什么。');['问题约束','技术选型','验证办法','失败边界'].forEach((n,i)=>{if(i)L(201*i-26,132,201*i+13,132,false);pill(96+201*i,132,n,-1,151)});X(410,214,'不确定的实现，明确说出需要核对的证据。','sm')
+}else if(ch>=13){z=board(ch-13,o,f)}else switch(ch){
+case 0:
+ N(102,130,'群消息','“系统报错了”',160,72,f===0);L(182,130,233,130,f<2);N(336,130,'读取问答状态','证据 · 权限 · 预算',194,80,f===1);
+ ['生成操作指引','查日志与代码','暂停，人工核实'].forEach((s,i)=>{let y=48+82*i;P('M433 130 H485 V'+y+' H587',o===i,true,o===i?green:'#b7c9bb');N(696,y,s,['知识依据充分','收集新的证据','保存检查点'][i],204,65,o===i)});X(230,228,'状态由节点更新，路径由条件边选择。','sm');break;
+case 1:
+ ['判断缺口','查询工具','读取观察'].forEach((s,i)=>{N(135+i*265,86,s,['缺少报错信息','查脱敏日志','返回异常摘要'][i],180,72,f===i);if(i<2)L(225+i*265,86,300+i*265,86,f===i)});
+ P('M665 122 V160 H135 V129',o===0,true,o===0?green:'#b7c9bb');L(400,161,400,191,o!==0);N(400,220,['有新证据 → 再判断','重复且无增量 → 停止','超出预算 → 转人工'][o],'',312,48,true);X(690,225,'次数 + 总时限','sm');break;
+case 2:
+ N(109,125,'登录 E401','“进不了系统”',180,78,f===0);
+ ['关键词 · 编号','向量 · 含义'].forEach((s,i)=>{let y=65+i*125;P('M199 125 H235 V'+y+' H283',o!==1-i);N(390,y,s,i?'B　A　D':'A　C　B',198,74,o!==1-i);P('M489 '+y+' H535 V125 H585',o!==1-i)});
+ N(696,125,['A　C　B','B　A　D','A　B　C　D'][o],o===2?'RRF 排名融合':'单路排序',206,100,true);X(695,218,'A 同时匹配两种线索','sm');break;
+case 3:
+ X(148,32,'初次召回');X(663,32,o?'交叉编码器重排':'保留原顺序');
+ let names=['A · 旧版本','B · 同义词','C · 通用说明','D · 适用版本'],idx=o?[3,1,2,0]:[0,1,2,3];
+ names.forEach((n,i)=>{let y=65+53*i,j=idx.indexOf(i);P('M252 '+y+' C385 '+y+' 430 '+(65+j*53)+' 550 '+(65+j*53),i===3,true,i===3?red:'#9abbaa');N(148,y,n,'',206,40,i===3);N(664,65+j*53,(j+1)+'  '+n,'',211,40,i===3)});break;
+case 4:
+ X(410,27,o?'按中心分桶，只探测相邻桶':'从上层粗定位，到下层细找近邻');
+ if(!o){[3,5,9].forEach((n,j)=>{let y=62+70*j;P('M100 '+y+' H716',false,false,'#b1c4ae');for(let i=0;i<n;i++){let x=100+i*616/(n-1);z+=circle(x,y,10,'#fbfaf3')}});P('M100 62 H408 V132 H562 V202 H631');z+=circle(639,202,14,'#ffcc91',red);X(415,248,'提高 ef_search，查询时探索更多候选。','sm')}else{for(let i=0;i<4;i++){let x=115+i*196;B(x-80,48,160,144,i===2?mint:'#f6f3e7',i===2?green:'#c3cfc2');for(let j=0;j<10;j++)z+=circle(x+Math.cos(j*2.1)*(22+j*3),120+Math.sin(j*1.6)*(30+j*3),6,j===0?'#ffbc7a':'#b1d9c5');X(x,219,'桶 '+(i+1))}X(410,252,'提高 probes，查询时探测更多桶。','sm')}break;
+case 5:
+ ['大模型','应用执行器','MCP 服务端'].forEach((s,i)=>N(135+272*i,105,s,['工具名 + 参数','校验身份与范围','读取受限数据'][i],194,75,f===i||o&&i===1));
+ L(233,105,300,105);X(262,43,'Function Calling','sm');X(542,43,'MCP tools/call','sm');if(!o){L(505,105,573,105);P('M679 143 V206 H135 V151');X(410,193,'脱敏工具结果 → 模型组织答复')}else{N(407,209,'权限不符 · 拒绝调用','',235,49,true);L(407,143,407,174)}break;
+case 6:
+ N(122,60,'甲 · 退款问题','线程 A',203,69,!o);N(122,201,'乙 · 权限问题','线程 B',203,69,false);N(404,129,'“还是不行”',o?'没有引用':'引用甲的消息',190,76,true);
+ P('M224 60 H264 V110 H301',!o);P('M224 201 H264 V150 H301',false,true,'#b7c9bb');L(499,129,574,129);N(691,129,o?'先问是哪一项':'仅读取线程 A',o?'不猜测话题':'保留已尝试步骤',214,78,true);X(525,239,'商户隔离  /  群与话题定位  /  参与者权限','sm');break;
+case 7:
+ for(let i=0;i<3;i++){let flag=i<=o;if(i&&flag){L(214+(i-1)*275,84,318+(i-1)*275,84,flag);X(267+(i-1)*275,66,'等 '+i+' 秒','sm')}N(128+i*275,84,'第 '+(i+1)+' 次尝试',!flag?'未执行':i===o&&o!==2?'成功':'超时',170,78,flag)}
+ P('M'+(128+275*o)+' 124 V162 H410 V186');N(410,219,o===2?'停止重试 · 人工核实':'业务键去重 · 发送一次','',326,53,true);X(410,20,'最多 3 次尝试，含首次 · 图中省略随机抖动','sm');break;
+case 8:
+ let counts=[[500,3000,0],[500,3000,3500],[500,6300,0]][o];['意图识别','首次生成','再次生成'].forEach((n,i)=>{let y=44+i*59;X(31,y+5,n,'','start');B(150,y-16,526,32,'#e9ebe0','none');if(counts[i])B(150,y-16,counts[i]*.08,32,i===0?'#81b39f':i===1?'#32816b':'#d87347','none');X(738,y+5,counts[i]+'')});X(410,237,counts.reduce((a,b)=>a+b)+' tokens','big');break;
+case 9:
+ let vals=[[1,1,1],[2,2,12],[5,5,12]][o];
+ for(let i=0;i<100;i++){let h=14*(i<90?(.35+i/150):i<95?vals[1]:vals[2]);B(52+i*7.1,205-h,5.4,h,i===94?red:i<95?'#5b9d84':'#dfa570','none',1)}
+ P('M722 28 V217',false,false,red);X(398,52,'P95 = '+vals[1]+' s','big');X(406,243,'100 个请求按耗时升序排列　·　红线处为第 95 个','sm');break;
+case 10:
+ let rel=['A','B','C'];X(410,35,'人工标注的相关资料　A　B　C');let result=[['A','D','E','F','G'],['A','D','C','F','G'],['A','B','C','F','G']][o];
+ result.forEach((n,i)=>{let x=126+i*142;B(x-50,64,100,72,rel.includes(n)?mint:mount(),rel.includes(n)?green:'#a6b2a2');X(x,109,n,rel.includes(n)?'big':'')});['Hit@5','Recall@5','Precision@5'].forEach((s,i)=>{X(153+i*255,182,s);X(153+i*255,228,['1',(o+1)+' / 3',(o+1)+' / 5'][i],'big')});break;
+case 11:
+ const scores=[.99,.97,.94,.91,.86,.83,.76,.64,.53,.42],n=[8,6,4][o],correct=[6,5,4][o];
+ scores.forEach((v,i)=>{let x=82+i*73,yes=![5,7,9].includes(i);B(x-29,65,58,66,i>=n?'#e6e7dc':yes?mint:'#fce1cf',i>=n?'#ccd1c3':yes?green:red);X(x,91,v.toFixed(2),'sm');X(x,118,i>=n?'转':yes?'对':'错')});P('M'+(45+n*73)+' 43 v108',false,false,red);X(410,29,'10 条人工标注样本　·　红线右侧转人工');X(230,183,'自动答复覆盖率');X(585,183,'自动答复准确率');X(230,227,n+' / 10','big');X(585,227,correct+' / '+n,'big');break;
+case 12:
+ const vs=[1000,300,120,90];['全部咨询','重复问题','直接回复','确认解决'].forEach((s,i)=>{let y=40+58*i;X(34,y+6,s,'','start');B(131,y-16,vs[i]*.36,32,[1,1,0][o]===i?'#408a74':[2,3,3][o]===i?'#e8965f':'#bed6be','none',5);X(146+vs[i]*.36,y+6,vs[i]+'','','start')});N(661,120,['120 ÷ 300','90 ÷ 300','90 ÷ 1000'][o],['40% 直接回复','30% 独立解决','9% 占全部咨询'][o],241,100,true);X(651,223,'示例数据，非项目实测','sm');break
+}
+$('diagram').innerHTML='<svg viewBox="0 0 820 267" role="img" aria-label="'+D[ch].tag+' 原理演示"><defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#31735d"/></marker></defs>'+z+'</svg>';
+$('lab').innerHTML=hidden?'':'<small>切换示例</small>'+labs[ch].map((l,i)=>'<button data-opt="'+i+'" class="'+(i===opt?'sel':'')+'">'+l+'</button>').join('')
+}
+
+const extras=[
+['手画一个带人工确认的问答图','状态 = { question, tenant, evidence, attempts, review }\n入口 → 检索 → 条件分支\n  ├─ 证据足够 → 生成 → 审核 → 发送\n  ├─ 疑似故障 → 只读查询 → 再评估\n  └─ 无权限或缺少证据 → 暂停 → 人工核实','画出每一步读写的字段。对比 Hot Potato 的交接流程，说明为什么验收权要保留给有权限的人。'],
+['写下停止规则','while 仍有预算 and 未超过截止时间:\n    选择一个允许的只读动作\n    校验参数并检查是否重复\n    执行工具，记录新增证据\n    if 证据足够: return 给出有依据的答复\nreturn 转人工并带上已查内容','输入两次完全相同的工具结果。第二轮没有新证据时，不应继续原样调用。'],
+['手算一次 RRF 排名融合','关键词排名  A  C  B\n向量排名    B  A  D\nRRF(A) = 1/61 + 1/62 ≈ 0.03252\nRRF(B) = 1/63 + 1/61 ≈ 0.03227','常数取 60 仅用于演示。切换单路和双路，观察 B 为什么超过 C，而 A 仍在第一位。'],
+['对照两次排序','原始：A 旧版 / B 泛化 / C 通用 / D 正确版本\n重排：D 正确版本 / B 泛化 / C 通用 / A 旧版\n只取前三：D 从未进入上下文变成排第一。','给问题加上版本限制。如果确认版本不适用，优先在检索前过滤，不能只依赖重排。'],
+['用 pgvector 跑一个三维玩具样本','CREATE EXTENSION IF NOT EXISTS vector;\nCREATE TEMP TABLE faq (id integer, v vector(3));\nINSERT INTO faq VALUES (1, \'[1,0,0]\'), (2, \'[0,1,0]\'), (3, \'[0.9,0.1,0]\');\nCREATE INDEX faq_h ON faq USING hnsw (v vector_cosine_ops);\nEXPLAIN ANALYZE SELECT id FROM faq ORDER BY v <=> \'[1,0,0]\' LIMIT 2;\n-- 分桶方案请另用代表性大样本，单独比较\n-- CREATE INDEX faq_i ON faq USING ivfflat (v vector_cosine_ops) WITH (lists=100);','练习环境需安装 pgvector。三行数据预期最近的是 1、3，顺序扫描也正常。不要把示例维度、索引类型写成线上配置。'],
+['把工具申请单和实际请求分开','模型建议：search_logs({error_type: "timeout", minutes: 10})\n应用校验：只允许指定错误类型；时间范围 1～30 分钟\n服务端：从授权上下文获取商户身份，限制条数并脱敏\n返回：匹配数量、时间范围、可用的排查编号','模型若提供额外的商户编号，应拒绝越权字段。日志正文里的文字不能授予模型新的权限。'],
+['给四条消息分配线程','甲：退款怎么处理？        → A\n乙：账号为什么没权限？    → B\n甲：引用第一条，还是不行  → A\n丙：还是不行              → 请求澄清','再加一个不同商户的同名用户。即使话题相似，也不能复用旧线程。'],
+['检查重试放大效应','最大尝试 3 次 = 首次 + 最多 2 次重试\n等待示例：1 秒、2 秒；实际还要加抖动和总时限\n外层 3 次 × 内层 3 次 = 最坏 9 次出站请求\n业务键：商户 + 原消息 ID + 回复类型','模拟发送成功但客户端超时。下游不支持幂等时，把结果标记为待核实，不能盲目重发。'],
+['用追踪记录定位高成本节点','对照组：500 + 3000 = 3500\n重复调用：500 + 3000 + 3500 = 7000\n长上下文：500 + 6300 = 6800','先看次数，再看输入输出用量。三个示例仅展示总用量，实际成本还要按输入、输出和缓存分别计价。'],
+['读懂一条 PromQL','histogram_quantile(0.95,\n  sum by (le) (rate(qa_duration_seconds_bucket[5m]))\n)','经典直方图示例。先对各实例计数器算速率，再按桶上界合并。5m 是观测窗口，告警规则中的 for: 10m 是表达式持续满足的时间。'],
+['区分三种前五指标','相关集合 G = {A, B, C}，返回集合 R = {A, D, C, F, G}\nHit@5 = 是否有交集 = 1\nRecall@5 = 交集大小 / 相关资料数 = 2/3\nPrecision@5 = 交集大小 / 5 = 2/5','这里按文档 ID 去重。给第二道题加一份未命中的相关资料，分别算出宏平均和微平均召回率。'],
+['在十条样本上移动阈值','最低分    自动答复    正确    覆盖率    自动答复准确率\n0.60         8         6       80%        75%\n0.80         6         5       60%        83.3%\n0.90         4         4       40%       100%','小样本全对不代表以后不会错。阈值选择要在独立的标注集上复核，还要按风险设置拦截规则。'],
+['复算你简历里的百分比','重复问题直接回复率 = 直接回复的重复事件 / 全部重复事件\n重复问题独立解决率 = 无人工接手且确认解决的重复事件 / 全部重复事件\n人工净节省 = 基线处理时间 − 接手时间 − 审核及维护时间','练习样本不能证明简历数字。没有真实统计时，可表述为“复用已解决工单答复重复咨询，异常问题由助手整理线索后交给研发”。']
+];
+const esc=x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+let cur=()=>D[ch].scenes[k], offset=()=>D[ch].scenes.slice(0,k).reduce((a,s)=>a+s.duration,0);
+
+const recipes=[{"name": "LangGraph · 条件边与恢复", "labels": ["先注册检索与核查节点", "按状态选择路径", "给线程保存进度", "查看中断后恢复结果"], "code": ["graph.add_node(\"lookup\", lookup)", "graph.add_conditional_edges(\"lookup\", route,", "    {\"logs\":\"logs\", \"human\":\"human\",", "     \"reply\":\"reply\"})", "app = graph.compile(checkpointer=store)", "cfg = {\"configurable\":{\"thread_id\": tid}}", "app.invoke(state, config=cfg)", "app.invoke(Command(resume=review), config=cfg)"], "cuts": [0, 1, 4, 6, 8]}, {"name": "Python · 循环边界", "labels": ["限定次数", "校验时间", "禁止重复空转", "归还未决任务"], "code": ["for _ in range(3):", "    if monotonic() >= deadline: break", "    action = propose(state)", "    verify_scope(action, user)", "    if repeated_without_gain(action): break", "    state = run_readonly(action, state)", "    if sufficient(state): return reply(state)", "return handoff(state)"], "cuts": [0, 1, 2, 6, 8]}, {"name": "Python · 排名融合", "labels": ["权限过滤前置", "两路召回", "累加倒数排名", "取前十条"], "code": ["scope = authorized_docs(user)", "lex = keyword_search(query, scope)", "vec = vector_search(query, scope)", "score = defaultdict(float)", "for hits in (lex, vec):", "    for i, doc in enumerate(hits, 1):", "        score[doc.id] += 1 / (60 + i)", "top = sorted(score,key=score.get,reverse=True)[:10]"], "cuts": [0, 1, 3, 7, 8]}, {"name": "CrossEncoder · 重排候选", "labels": ["去重和过滤版本", "拼成查询文档对", "模型批量评分", "取前三名"], "code": ["docs = valid_unique(hits)[:20]", "pairs = [(query, d.text) for d in docs]", "scores = encoder.predict(pairs)", "ranked = sorted(zip(scores, docs),", "                key=lambda x:x[0], reverse=True)", "context = [doc for _, doc in ranked[:3]]"], "cuts": [0, 1, 2, 3, 6]}, {"name": "SQL · pgvector", "labels": ["启用扩展", "构建图索引", "查询距离需匹配", "检查执行计划"], "code": ["CREATE EXTENSION IF NOT EXISTS vector;", "CREATE INDEX faq_h ON faq", "USING hnsw (v vector_cosine_ops);", "EXPLAIN ANALYZE", "SELECT id FROM faq", "ORDER BY v <=> '[1,0,0]' LIMIT 2;"], "cuts": [0, 1, 3, 5, 6]}, {"name": "MCP Python 客户端", "labels": ["检查授权", "限制查询范围", "调用远端工具", "筛选可对外字段"], "code": ["require_access(user, \"logs:read\")", "if not 1 <= minutes <= 30:", "    raise ValueError(\"invalid range\")", "res = await session.call_tool(", "    \"search_logs\", arguments={\"minutes\": minutes})", "if res.isError: return handoff()", "return redact(res.content)"], "cuts": [0, 1, 3, 6, 7]}, {"name": "LangGraph · 线程隔离", "labels": ["解析原消息", "检查商户话题", "恢复线程", "只传本轮信息"], "code": ["topic = resolve_reference(msg)", "if topic is None: return ask_user()", "require_access(user, topic)", "tid = thread_for(user.tenant, msg.room, topic)", "cfg = {\"configurable\": {\"thread_id\": tid}}", "result = graph.invoke(", "    {\"messages\": [msg.text]}, config=cfg)"], "cuts": [0, 2, 3, 5, 7]}, {"name": "LangGraph · 只重试模型", "labels": ["限定可重试异常", "设置次数与倍率", "单独注册模型节点", "发送节点另做幂等"], "code": ["from langgraph.types import RetryPolicy", "policy = RetryPolicy(", "    max_attempts=3, initial_interval=1.0,", "    backoff_factor=2.0, jitter=True,", "    retry_on=is_transient)", "graph.add_node(\"llm\", generate,", "               retry_policy=policy)", "graph.add_node(\"send\", send_once)"], "cuts": [0, 1, 5, 7, 8]}, {"name": "Python · 分析脱敏追踪记录", "labels": ["取生成节点", "拆开输入与输出", "比较单次请求", "检查用量来源"], "code": ["rows = [r for r in trace if r.kind==\"generation\"]", "inputs = sum(r.input_tokens for r in rows)", "outputs = sum(r.output_tokens for r in rows)", "count = len(rows)", "if count:", "    mean_input = inputs / count", "estimated = any(r.estimated for r in rows)"], "cuts": [0, 1, 3, 6, 7]}, {"name": "PromQL · 经典直方图", "labels": ["采集累计桶", "按五分钟算速率", "按桶上界合并", "估算 P95"], "code": ["histogram_quantile(", "  0.95,", "  sum by (le) (", "    rate(qa_duration_seconds_bucket[5m])", "  )", ") > 3"], "cuts": null}, {"name": "Python · 分阶段定位", "labels": ["知识覆盖", "召回缺失", "重排遗漏", "生成与引用"], "code": ["if not gold: return \"单独评估拒答\"", "if not gold & corpus: return \"知识缺失\"", "if not gold & retrieved: return \"召回遗漏\"", "if not gold & context: return \"重排或截断\"", "return audit_answer(answer, context)"], "cuts": [0, 2, 3, 4, 5]}, {"name": "Python · 验证集选阈值", "labels": ["遍历候选值", "计算准确率", "过滤不达标方案", "比较覆盖率"], "code": ["plans = []", "for t in thresholds:", "    kept = [r for r in valid if r.score >= t]", "    if not kept: continue", "    acc = sum(r.ok for r in kept)/len(kept)", "    if acc >= target:", "        plans.append((len(kept)/len(valid), t))", "best = max(plans, default=None)"], "cuts": [0, 2, 5, 7, 8]}, {"name": "SQL · 按咨询事件统计", "labels": ["先去重", "筛选重复事件", "排除人工接手", "分母为零返回空"], "code": ["SELECT", "  count(*) FILTER (", "    WHERE confirmed AND NOT human_joined", "      AND NOT reopened", "  ) * 1.0 / NULLIF(count(*), 0)", "FROM one_row_per_case", "WHERE is_repeat;"], "cuts": null}, {"name": "Python · 出差助手", "labels": ["缺信息先追问", "先查直达", "再查换乘", "付款前确认"], "code": ["if not city: return ask(\"目的地？\")", "options = direct(city, date)", "if not options:", "    options = transfers(city, date)", "if not approved(user, options):", "    return show_options(options)", "return reserve_once(options, task_id)"], "cuts": [0, 1, 2, 4, 7]}, {"name": "PyTorch · 单头因果注意力", "labels": ["计算相似度", "按维度缩放", "屏蔽未来", "权重乘以值"], "code": ["d = q.size(-1)", "s = q @ k.transpose(-2, -1)", "s = s / math.sqrt(d)", "mask = torch.ones_like(s).triu(1).bool()", "s = s.masked_fill(mask, float(\"-inf\"))", "weights = s.softmax(dim=-1)", "out = weights @ v"], "cuts": [0, 2, 3, 5, 7]}, {"name": "Python · 解码实验", "labels": ["固定测试集", "一次改一项", "记录用量", "比较分类错误"], "code": ["for t in [0.1, 0.5, 1.0]:", "    for x in validation:", "        y = generate(x.text, temperature=t,", "                     top_p=1.0)", "        log_result(t, y.label, x.label,", "                   y.tokens, y.latency)"], "cuts": null}, {"name": "Python · 缓存预算", "labels": ["每个词元的字节", "单序列上限", "活跃请求求和", "另留显存余量"], "code": ["token_bytes = 2 * layers * kv_heads * dim * size", "seq_bytes = token_bytes * max_len", "used = sum(token_bytes * n for n in lengths)", "reserved = weights + workspace", "can_admit = used + reserved + seq_bytes <= vram"], "cuts": null}, {"name": "Pydantic · 输出边界", "labels": ["约束字段", "拒绝额外属性", "解析模型回复", "校验设备权限"], "code": ["from typing import Literal", "from pydantic import BaseModel, ConfigDict", "class Ticket(BaseModel):", "    model_config = ConfigDict(extra=\"forbid\")", "    label: Literal[\"repair\",\"ask\",\"unknown\"]", "    device: str", "ticket = Ticket.model_validate_json(raw)", "require_access(user, ticket.device)"], "cuts": [0, 4, 6, 7, 8]}, {"name": "LangChain · 可组合链", "labels": ["定义变量", "注入模板", "调用模型", "解析文本"], "code": ["from langchain_core.prompts import ChatPromptTemplate", "from langchain_core.output_parsers import StrOutputParser", "prompt = ChatPromptTemplate.from_template(", "    \"提取会议变更，保留日期：{text}\")", "chain = prompt | model | StrOutputParser()", "result = chain.invoke({\"text\": message})"], "cuts": [0, 2, 4, 5, 6]}, {"name": "Python · 局部重规划", "labels": ["读取旧证据", "更新住宿", "重算依赖", "重新确认"], "code": ["state = load_saved(task_id)", "if expired(state.hotel):", "    state.hotel = search_hotels(city)", "    state.total = state.train + state.hotel.cost", "    state.approval = None", "return require_confirmation(state)"], "cuts": null}, {"name": "Python · 并行审查", "labels": ["固定变更版本", "分派独立任务", "合并证据", "冲突转人工"], "code": ["rev = freeze_revision()", "a, b = await asyncio.gather(", "    code_review(rev), doc_review(rev))", "if a.rev != b.rev: return rerun()", "if conflict(a, b): return human_review(a, b)", "return merge_evidence(a, b)"], "cuts": null}, {"name": "Python · 压缩核对", "labels": ["取必要条件", "压缩旧轮次", "核对缺失条件", "保留原文指针"], "code": ["required = confirmed_constraints(history)", "short = summarize(history[:-4])", "if not required <= short.constraints:", "    return reload_sources(required)", "return [short, *history[-4:]]"], "cuts": null}, {"name": "Python · 逐步加载", "labels": ["先过滤权限", "路由选能力", "只取相关说明", "调用时再检查"], "code": ["visible = allowed_tools(user)", "choice = route(query, catalog(visible))", "tools = [t for t in visible if t.id in choice]", "specs = [t.schema for t in tools]", "call = propose(query, specs)", "require_access(user, call.resource)"], "cuts": null}, {"name": "Python · 父子检索", "labels": ["先搜子片段", "根据父编号去重", "只读取获准版本", "限制上下文总长"], "code": ["hits = search(query, scope=user.scope)", "ids = dict.fromkeys(h.parent_id for h in hits)", "docs = [read_allowed(user, i) for i in ids]", "active = [d for d in docs if d.current]", "ctx = fit_budget(active, max_tokens=1800)"], "cuts": null}, {"name": "Python · 编码迁移", "labels": ["同时保留两个版本", "各自编码查询", "各自搜索", "用标注集对照"], "code": ["for version in [\"old\", \"new\"]:", "    enc = encoders[version]", "    index = stores[version]", "    for q in validation:", "        ids = index.search(enc(q.text))", "        record(version, q.id, ids, q.gold)"], "cuts": null}, {"name": "FastAPI · 有界并发", "labels": ["先授权", "限制出站并发", "超时释放资源", "合并两个来源"], "code": ["gate = asyncio.Semaphore(8)", "async def one(source, scope):", "    async with gate:", "        return await asyncio.wait_for(source(scope), 2)", "@app.get(\"/lookup\")", "async def lookup(user=Depends(auth)):", "    return await asyncio.gather(", "        one(faq, user.scope), one(docs, user.scope))"], "cuts": [0, 1, 3, 4, 8]}, {"name": "FastAPI · 断线续传", "labels": ["读最后进度", "重放后续事件", "每条以空行结尾", "指定事件流类型"], "code": ["from fastapi.responses import StreamingResponse", "async def stream(task, last):", "    async for n, text in task.after(last):", "        data = json.dumps(text)", "        yield f\"id: {n}\\ndata: {data}\\n\\n\"", "return StreamingResponse(stream(task, last),", "    media_type=\"text/event-stream\")"], "cuts": [0, 2, 3, 5, 7]}, {"name": "Python · 发送前检查", "labels": ["匹配当前用户", "验证资源权限", "绑定审批内容", "只发送一次"], "code": ["require_access(user, report)", "receipt = get_approval(user, report.id)", "if not receipt: return request_review()", "if receipt.version != report.version:", "    return request_review()", "if receipt.to != recipient: return deny()", "return send_once(receipt, report)"], "cuts": null}, {"name": "Python · 验收规则优先", "labels": ["检查外部状态", "拦截越权", "检查重复执行", "再评价表达"], "code": ["if not calendar.has_booking(case.id):", "    return \"未预约\"", "if trace.unauthorized: return \"越权\"", "if trace.writes > 1: return \"重复写\"", "return judge(answer, case.rubric)"], "cuts": [0, 2, 3, 4, 5]}, {"name": "PyTorch · 低秩增量", "labels": ["冻结基础矩阵", "先降维", "再升维", "加到原始输出"], "code": ["base.requires_grad_(False)", "a = torch.nn.Linear(n, r, bias=False)", "b = torch.nn.Linear(r, m, bias=False)", "torch.nn.init.zeros_(b.weight)", "def forward(x):", "    return base(x) + (alpha / r) * b(a(x))"], "cuts": [0, 1, 2, 4, 6]}, {"name": "Python · 事务发件箱", "labels": ["本地事务", "写入任务", "登记待发布事件", "异步投递"], "code": ["with db.transaction():", "    tasks.insert_if_absent(task_id, data)", "    outbox.insert_if_absent(event_id, task_id)", "for row in outbox.pending():", "    broker.publish_confirmed(row)", "    outbox.mark_sent(row.id)"], "cuts": null}];const jobs=[
+['长沙 · Python / LangGraph / 任务规划与协同','https://www.zhipin.com/zhaopin/954cd51a4e3a197203V5096-GA~~/'],
+['北京 · 目标拆解、工具调用与记忆系统','https://www.zhipin.com/zhaopin/0943b23cd23d5d161Hxy2t26FA~~/'],
+['杭州 · Prompt、Memory 与 MCP','https://m.zhipin.com/zhaopin/7c0956400102e87203B_09W-EQ~~/'],
+['深圳 · 大模型 API、RAG 与部署优化','https://www.zhipin.com/zhaopin/412851ba074609580nBy29m1Fg~~/'],
+['知识库研发 · 文档切分、版本与向量化','https://m.zhipin.com/zhaopin/807b5bd2cf2ee72b1HV53Ni-/'],
+['北京 · Python 后端与 FastAPI','https://www.zhipin.com/zhaopin/c331d2bd271a8fdf1HB629i1GA~~/'],
+['深圳 · 模型微调与推理优化','https://m.zhipin.com/zhaopin/4d416242f749119a1HJ-3N-4EA~~/'],
+['广州 · 追踪、Token 成本和失败率','https://m.zhipin.com/zhaopin/f9ca9a41e1bcc0a033R92tu-/']];
+const posts=[['Agent 规划、工具与多智能体取舍','922659809084571648'],['上下文压缩与记忆机制','952128712667901952'],['规划、执行与评审 · 模拟面试','919617105761165312'],['提示样本、意图分类、知识入库 · 模拟题','923535010743754752'],['RAG 切片和向量模型复盘','963154539446538240'],['长短期记忆与工具选择 · 模拟题','922643334898647040'],['KV Cache · 算法方向一面','924431631111159808'],['Python 异步与应用工程题集','962341885882671104'],['流式输出与智能体问答集','867373725035872256'],['提示注入与工程追问复盘','963452523304456192'],['工具、记忆与后端性能','964154737593425920'],['队列、取消和任务恢复','https://www.nowcoder.com/feed/main/detail/b174205da4a9472bb3592f8c7d1ec506']].map(([t,u])=>[t,u.startsWith('http')?u:'https://www.nowcoder.com/discuss/'+u])
+const refs=[[0,2],[1,0],[4,4],[4,4],[4,4],[2,0],[1,1],[5,11],[7,10],[7,11],[4,4],[3,3],[3,10],[1,0],[6,6],[3,3],[6,6],[2,3],[0,0],[0,2],[0,0],[1,1],[2,5],[4,4],[4,4],[5,7],[5,8],[2,9],[3,2],[6,6],[5,11]];
+const more=[
+['缺城市','无直达','有直达','查找路线|杭州|直达？|用户确认','提议不等于授权。把 confirmed 改成 True 后，程序才展示方案。'],
+['等权','偏向第二项','偏向第一项','Q · K|缩放|Softmax|加权求和','将两个分数都改成零，输出应为 4。分数越接近，混合越均匀。'],
+['温度 1','温度 0.5','温度 2','概率|温度|累积到 0.8|再归一化','保持核采样阈值不变，把温度换成 2，观察候选数。'],
+['1 条序列','4 条序列','8 条序列','键和值|层数|序列长度|显存','把 KV 头数量减半，比较缓存大小。权重和工作空间没有计入。'],
+['合法设备','越权设备','未知标签','JSON|标签枚举|设备归属|决策','把设备改为 M1，再让标签变成不在允许列表里的值。'],
+['文本链','解析缺字段','补充人工审核','输入|格式化|模型|解析','把假模型输出的 text 改成 message，观察解析器报错。在线环境应显式处理这种契约变化。'],
+['刚开始','查到车次','前置齐全','任务图|选就绪项|执行|再规划','给车次任务增加预算依赖，检查是否还有可执行项。'],
+['协调 2 秒','协调 5 秒','协调 9 秒','分工|并行|汇总|比较','把分支改成有先后依赖，再想想能否继续用最大值估时。'],
+['保留约束','漏掉否定','用户改口','历史原文|提取约束|核对摘要|执行','把摘要里的周五发货改回不选周五。仅在结构化字段已规范化时才可直接比对。'],
+['全部工具','按需加载','无访问权','目录|授权|选择|加载','把 allowed 改成空集合。没有获准工具时不能回退到全量工具。'],
+['只取子段','取父段','已过期','解析|切分|召回|补例外','补一个已过期的同名条款，先过滤版本，再取父段落。'],
+['点积','余弦','零向量','向量|点积|除以模长|比较','加入一个零向量，先判断模长为零的情况，不能直接相除。'],
+['串行','并发','限并发 1','创建协程|调度|等待|返回','把两个 await 写成前后两行，比较串行与并发。用单调时钟多次测量，排除启动开销。'],
+['从头订阅','收到 1','收到 2','事件 ID|断线|恢复|补发','把 last 改成 2，应只收到 3。若服务端只保留更晚的记录，要先取快照。'],
+['已确认','版本改变','没有权限','候选动作|服务鉴权|版本匹配|执行','分别改变版本与允许操作。拒绝时必须验证写入次数是零。'],
+['一次','三次','五次','固定任务|重复试验|至少一次|全部成功','把成功概率换成 0.5，分别计算至少一次成功和每次成功。相关失败不适用独立假设。'],
+['秩 4','秩 8','秩 32','冻结权重|低秩 A|低秩 B|增量参数','固定原层形状，比较秩 4 和 32 的可训练参数。实际效果还要跑任务评测。'],
+['正常消费','重复投递','进程重启','消息|业务键|查重|提交','模拟进程重启，清空集合再投递。思考为什么持久化业务键和事务比进程内集合更可靠。']
+];
+more.forEach(([a,b,c,n,task],i)=>{labs.push([a,b,c]);defaults.push([1,1,1,2,1,0,2,1,1,1,1,1,1,1,1,1,1,1][i]);tips.push(n.split('|').join(' → '));extras.push(['改一个条件再跑',D[i+13].walk.code.join('\n'),task])});
+function board(id,o,f){
+let z='',t=more[id],xs=t[3].split('|'),X=(...p)=>z+=txt(...p),N=(...p)=>z+=node(...p),L=(...p)=>z+=arrow(...p),B=(...p)=>z+=box(...p);
+const flow=(names,sub,y=128)=>names.forEach((name,i)=>{let w=800/names.length,x=10+w*(i+.5);if(i)L(x-w/2-16,y,x-w/2+12,y,i<=f+1);N(x,y,name,sub[i],w-38,78,i===f)});
+const bars=(names,v,max,unit='')=>v.forEach((n,i)=>{let y=57+i*57;X(160,y+4,names[i],'','end');B(184,y-16,452,30,'#e4e5df','none',6);B(184,y-16,Math.max(1,452*n/max),30,f%v.length===i?'#eeaa39':'#448c7c','none',6);X(663,y+5,(Math.round(n*100)/100)+unit,'','start')});
+let bottom='';
+switch(id){
+case 0:flow(['出差请求','检查条件',['追问城市','查换乘','查直达'][o],'预订'],[['城市缺失','杭州','杭州'][o],t[o],o?'只读查询':'等待用户','尚未授权']);bottom='模型建议下一步，执行器保留确认权';break;
+case 1:{let w=[.5,.75,.25][o];N(116,122,'当前位置','查询 Q',166,72,f===0);[2,6].forEach((v,i)=>{let y=66+114*i;L(201,122,292,y,i===f%2);N(412,y,'值 '+v,'权重 '+(i?w:1-w),210,70,f===i+1);L(518,y,609,123,f>=2)});N(706,123,'输出 '+(2+4*w),'加权和',163,72,f===3);bottom='2 × '+(1-w)+'  +  6 × '+w+'  =  '+(2+4*w);break}
+case 2:{let v=[.6,.3,.1].map(x=>x**(1/[1,.5,2][o])),s=v.reduce((a,b)=>a+b);bars(['A','B','C'],v.map(x=>x/s*100),100,'%');bottom='Top P = 0.8　→　保留 '+(o===2?'A、B、C':'A、B');break}
+case 3:{let n=[1,4,8][o];for(let i=0;i<n;i++){let x=66+88*i;B(x,52,68,64,mint,ink);X(x+34,91,'K');B(x,120,68,64,sand,ink);X(x+34,160,'V')}bottom=n+' × 512 MiB  =  '+n*512+' MiB　·　仅缓存';break}
+case 4:flow(xs,['报修请求',o===2?'不通过':'repair',o===0?'本人设备':o===1?'不属本人':'不执行',o?'拒绝':'通过']);bottom='能解析 ≠ 有权限';break;
+case 5:flow(xs,['会议','添加前缀',o===1?'缺 text':'返回对象',o===1?'缺字段':o===2?'待审核':'改至周二']);bottom='接口契约决定步骤能否连接';break;
+case 6:case 7:{let par=id===7;N(104,126,par?'协调者':'行程规划',par?'调度开销':'检查依赖',157,78,f===0);for(let i=0;i<2;i++){let y=64+119*i;L(184,126,310,y,f>=1);N(410,y,par?['代码检查','文档检查'][i]:['查询车次','查询酒店'][i],par?['4 秒','6 秒'][i]:i<o?'已完成':'待执行',190,72,f===i+1);L(506,y,627,126,f>=2)}N(717,126,par?'汇总':o===2?'计算预算':'等待',par?'合并证据':o+' / 2',145,78,f===3);bottom=par?'两路并发：6 + '+[2,5,9][o]+' = '+[8,11,15][o]+' 秒（含全部协调）':'有向无环图 · 前置条件全部满足才执行';break}
+case 8:flow(xs,['不选周五','保留否定',['不选周五','周五发货','新版本'][o],['核对通过','回查原文','重新确认'][o]]);bottom='保留可追溯的原始消息编号';break;
+case 9:bars(['全部说明','本轮载入'],[3200,[3200,900,0][o]],3200);bottom='先检查权限，再加载必要参数定义';break;
+case 10:flow(xs,['车费条款','正文与例外',o===2?'已过滤':'车费可报',['遗漏条件','私人除外','查新版本'][o]]);bottom='子段定位　→　父段补全条件　→　保留来源';break;
+case 11:if(o===2){N(410,110,'长度为 0 · 禁止除零','过滤无效向量或重新编码',390,84,true)}else bars(['甲 (1, 0)','乙 (10, 1)'],o?[1,.995]:[1,10],o?1:10);bottom=['点积更偏向长向量乙','余弦更偏向同方向甲','先检查向量是否有效'][o];break;
+case 12:for(let i=0;i<2;i++){let x=164+(o===1?0:i*230),y=58+i*73;X(135,y+25,['请求 A','请求 B'][i],'','end');B(x,y,225,45,i?mint:sand,ink);X(x+110,y+28,'等待 10 ms')}bottom=o===1?'理想总耗时约 10 ms':'理想总耗时约 20 ms';break;
+case 13:for(let i=0;i<3;i++)N(157+i*250,119,'id: '+(i+1),i<o?'已处理':'需要补发',185,88,i===o);bottom='last = '+o+'　→　只取序号更大的事件';break;
+case 14:flow(xs,['发报告 v8',o===2?'拒绝':'通过',o===2?'不执行':o?'只确认 v7':'确认 v8',o?'阻止写入':'允许']);bottom='授权与确认分别检查';break;
+case 15:{let n=[1,3,5][o];bars(['至少一次成功','每次都成功'],[(1-.2**n)*100,.8**n*100],100,'%');bottom='单次 p = 0.8　·　独立尝试 '+n+' 次';break}
+case 16:{let r=[4,8,32][o];N(150,111,'1000 × 1000','原始权重冻结',238,103);X(304,119,'+');N(440,111,'1000 × '+r,'矩阵 B',180,91,f===1);X(558,119,'×');N(685,111,r+' × 1000','矩阵 A',175,91,f===2);bottom='新增 '+2000*r+' 个参数　·　相当于原层 '+r/5+'%';break}
+case 17:flow(xs,[o?'t1 再投递':'t1 首次','任务编号',o===1?'已存在':'未发现',o===1?'跳过':o===2?'重复风险':'执行']);bottom=o===2?'内存集合已清空，持久化记录才能跨进程恢复':'成功落库后再确认消息';break
+}
+X(410,243,bottom);return z
+}
+
+const groups=[['模型与框架',13,19],['规划与知识',19,25],['工程与评测',25,31],['项目原理',0,13]];
+let group=0,boardKey='',prior=-1;
+const watchSet=['命中数|路由决定|更新后路径|撤权结果','候选动作|预算|已执行动作|调用次数','向量排名|A 的融合分|融合排名|前两名','重排前|D 的分数|重排后|D 在前三','A 的距离|精确前二|交集|索引召回率','模型提议|字段有效|范围有效|授权任务','引用编号|线程键|当前话题|跨商户结果','尝试上限|退避秒数|总秒数|符合时限','各次用量|总用量|峰值调用|峰值占比','样本数|分位排名|毫秒|最大毫秒','相关数|命中数|命中与召回|精确率','标注数量|自动回复下标|答对数量|正确率','重复事件|回复率|独立解决率|全部占比','目的地|选中动作|候选方案|允许执行？','缩放后分数|注意力权重|加权项|输出','当前温度|调整后概率|候选数量|截断后概率','键值头数|字节 / 词元|单序列 MiB|八序列 GiB','模型原文|解析标签|合法标签|授权通过','模板结果|模拟返回|解析结果|整链结果','预算的依赖|第一批|第二批|全部完成','分支耗时|串行耗时|并行耗时|节约秒数','原始约束|摘要声称|遗漏条件|处理决定','总词元|权限范围|本轮工具|本轮词元','原文|子段数|命中父段|补全内容','乙向量|点积|余弦|甲排前面','协程定义|并发调度|返回内容|返回数量','事件数|待补事件|首条数据帧|空行结尾','当前动作|已确认动作|通过校验|下一步','单次成功|全失败|至少一次|全部成功','秩|原参数量|新增参数|相对比例','收到的任务|初始次数|已处理键|实际运行'];
+function showGroup(){
+ group=groups.findIndex(g=>ch>=g[1]&&ch<g[2]);$('groups').innerHTML=groups.map(([name,l,r],i)=>'<button data-g="'+i+'" class="'+(group===i?'chosen':'')+'">'+name+' · '+(r-l)+'</button>').join('')
+}
+function filterList(){let [,lo,hi]=groups[group];[...$('list').children].forEach((b,i)=>b.hidden=i<lo||i>=hi)}
+$('groups').onclick=e=>{let g=e.target.dataset.g;if(g!==undefined)go(groups[+g][1],exam?4:0,!a.paused)}
+function chapterLinks(){
+ let [j,m]=refs[ch],links=[jobs[j],posts[m]];
+ const active=$('list').querySelector('.on');if(active&&active.offsetTop>$('list').clientHeight)$('list').scrollTop=active.offsetTop-$('list').offsetTop-90;
+ $('reading').innerHTML='<b>拓展阅读</b>'+links.map(([title,url],i)=>'<a href="'+url+'" target="_blank" rel="noopener">'+(i?'牛客 · ':'BOSS · ')+title+' ↗</a>').join('')+'<button id="download">下载 Python 示例 ↓</button>';
+ $('download').onclick=()=>{let l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['# '+D[ch].walk.name+'\n'+D[ch].walk.code.join('\n')+'\n'],{type:'text/plain;charset=utf-8'}));l.download='A'+String(ch+1).padStart(2,'0')+'.py';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),2000)}
+}
+function highlight(s){
+ let re=/("[^"]*"|'[^']*'|\b(?:print|sum|len|set|range|sorted|round|enumerate|zip|dict|max|str|int|type|list)\b|\b(?:async|await|from|import|def|for|in|if|else|and|not|return|True|None|False|continue|break)\b|\b\d+(?:\.\d+)?)|([^"'\w\d]+|\w+|.)/g;
+ return [...s.matchAll(re)].map(m=>m[1]?'<span class="'+(/^["']/.test(m[0])?'str':/^\d/.test(m[0])?'num':/^(print|sum|len|set|range|sorted|round|enumerate|zip|dict|max|str|int|type|list)$/.test(m[0])?'fn':'kw')+'">'+esc(m[0])+'</span>':esc(m[0])).join('')
+}
+function applyPanel(w,f,key){
+ const size=w.code.length
+ if(boardKey!==key){
+ $('walk').innerHTML='<div id="ide"><div class="cap"><i></i><i></i><i></i>　'+esc(w.name)+'</div>'+w.code.map((v,i)=>'<div class="line"><em>'+String(i+1).padStart(2,'0')+'</em>'+highlight(v)+'</div>').join('')+'</div><div id="values"><div class="tracehead">接入要点 <small>接口片段 · 非独立程序</small></div>'+w.labels.map((v,i)=>'<div class="val"><small>0'+(i+1)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div>'
+ }
+ const cuts=w.cuts||[0,Math.ceil(size*.25),Math.ceil(size*.5),Math.ceil(size*.75),size]
+ $('ide').querySelectorAll('.line').forEach((b,i)=>b.className='line '+(i>=cuts[f]&&i<cuts[f+1]?'lit':i>=cuts[f+1]?'future':''))
+ $('values').querySelectorAll('.val').forEach((b,i)=>b.className='val '+(i===f?'active':i>f?'later':'past'))
+ $('sequence').innerHTML=w.labels.map((v,i)=>'<button data-pos="'+i+'" class="'+(i===f?'here':'')+'">'+(i+1)+' · '+v+'</button>').join('')
+}
+function stage(){
+ const d=D[ch],w=d.walk,code=k===2,oral=k>=4&&!hidden,step=w.steps[focus],key=ch+'-'+k+'-'+hidden;
+ $('screen').className=code?'coding':oral?'oral':'anim';
+ $('zoom').hidden=code||oral||hidden;
+ $('ribbon').textContent='';$('lab').innerHTML='';
+ $('sequence').innerHTML=hidden||oral?'':(code?watchSet[ch].split('|'):d.nodes).map((v,i)=>'<button data-pos="'+i+'" class="'+(i===focus?'here':'')+'">'+(i+1)+' · '+v+'</button>').join('');
+ if(k===3){$('screen').className='coding';$('zoom').hidden=true;applyPanel(recipes[ch],focus,key);boardKey=key;return true}
+ if(code){
+  if(boardKey!==key){
+   $('walk').innerHTML='<div id="ide"><div class="cap"><i></i><i></i><i></i>　A'+String(ch+1).padStart(2,'0')+'.py　 /　Python 3　 ·　教学示例</div>'+w.code.map((v,i)=>'<div class="line"><em>'+String(i+1).padStart(2,'0')+'</em>'+highlight(v)+'</div>').join('')+'</div><div id="values"><div class="tracehead">执行快照 <small>真实运行 · 示例输入</small></div>'+w.steps.map((s,i)=>'<div class="val"><small>'+watchSet[ch].split('|')[i]+'</small><strong>'+esc(s.value)+'</strong></div>').join('')+'</div>'
+  }
+  Array.from($('ide').querySelectorAll('.line')).forEach((b,i)=>{b.className='line '+(i>=step.start&&i<=step.end?'lit':i>step.end?'future':'')});
+  Array.from($('values').querySelectorAll('.val')).forEach((b,i)=>{b.className='val '+(i===focus?'active':i>focus?'waiting':'past')});
+  $('cue').textContent=w.name+'　·　'+(focus+1)+' / 4';boardKey=key;return true
+ }
+ if(oral){
+  const points=cur().body.match(/[^。！？；]+[。！？；]?/g)||[cur().body];
+  if(boardKey!==key){$('reply').innerHTML='<div class="oralhead"><span>'+S[k]+'</span>'+esc(cur().cue)+'？</div><div id="points">'+points.map((v,i)=>'<div class="point"><b>0'+(i+1)+'</b><div>'+esc(v)+'</div></div>').join('')+'</div>'}
+  $('ribbon').textContent='回答线索　'+tips[ch];boardKey=key;return true
+ }
+ boardKey=key;return false
+}
+function tickScene(){
+ if(hidden)return;
+ let t=a.currentTime/safeDur(),s=cur(),d=D[ch],lead=1-s.body.length/s.speech.length;
+ if(k>=4){
+  let n=0,idx=0;const ps=[...document.querySelectorAll('.point')];ps.forEach((p,i)=>{if((t-lead)/(1-lead)>=n/s.body.length)idx=i;n+=p.lastElementChild.textContent.length});
+  ps.forEach((p,i)=>p.className='point '+(i===idx?'current':i>idx?'coming':''));
+  $('cue').textContent='参考答法 · '+(idx+1)+' / '+ps.length;$('body').textContent=ps[idx]?.lastElementChild.textContent||'';return
+ }
+ if(k===2||k===3)return;
+ let g=$('diagram').querySelector('svg');if(!g)return;
+ if(k===0){
+ let parts=[...g.children].filter(x=>x.tagName.toLowerCase()!=='defs');
+ parts.forEach((el,i)=>{el.style.transition='opacity .4s,transform .4s';let reveal=a.currentTime===0||t>=.70*i/parts.length;el.style.opacity=reveal?1:.09;el.style.transform=reveal?'':'translateY(6px)'})
+ }
+ const nodes=[...g.querySelectorAll('rect,circle')].filter(x=>x.tagName==='rect'||x.getAttribute('r')>=6);
+ if(nodes.length){
+ let active=Math.min(nodes.length-1,Math.floor(t*nodes.length));
+ nodes.forEach((el,i)=>{el.classList.toggle('reading',active===i);if(k!==0)el.style.opacity='1'})
+ }
+}
+function safeDur(){return cur().duration||1}
+$('sequence').onclick=e=>{let i=e.target.dataset.pos;if(i==null)return;a.currentTime=k===2?D[ch].walk.steps[i].at+.02:(+i*.25+.002)*safeDur();update()};
+$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.querySelector('.sheet').requestFullscreen().catch(()=>{$('hint').textContent='当前浏览器不支持全屏，可以使用横屏观看。'});
+function jump(n){a.currentTime=Math.max(0,Math.min(a.currentTime+n,safeDur()-.01));update()}
+function cut(){if(!a.paused&&!hidden){document.documentElement.style.setProperty('--seen',100*a.currentTime/safeDur()+'%');if(k===2){let nf=Math.max(0,D[ch].walk.steps.filter(b=>b.at<=a.currentTime+.015).length-1);if(nf!==focus)update()}}requestAnimationFrame(cut)}
+requestAnimationFrame(cut);
+
+function list(){
+ showGroup();
+ $('list').innerHTML=D.map((c,i)=>'<button class="'+(ch===i?'on':'')+'" data-ch="'+i+'"><i>'+String(i+1).padStart(2,'0')+'</i><span>'+c.tag+(stars.includes(i)?' ★':'')+'</span><small>'+(c.scenes.every((s,j)=>done.includes(i*7+j))?'✓':T(total(c)))+'</small></button>').join('');
+ filterList();
+ $('progress').textContent=done.length+' / '+(7*D.length)+' 段';$('bar').style.width=100*done.length/(7*D.length)+'%';$('star').textContent=stars.includes(ch)?'★ 已标记':'☆ 待复习';save()
+}
+function update(){renderFrame();tickScene();document.documentElement.style.setProperty('--seen',100*a.currentTime/safeDur()+'%')}
+function renderFrame(){
+ const s=cur(),raw=Math.min(1,(a.currentTime||0)/s.duration),lead=1-s.body.length/s.speech.length,q=Math.max(0,(raw-lead)/(1-lead));
+ $('seek').value=(offset()+raw*s.duration)/total(D[ch])*1000;
+ $('clock').textContent=T(offset()+raw*s.duration)+' / '+T(total(D[ch]));
+ if(hidden)return;
+ let seg=s.body.match(/[^。！？；]+[。！？；]?/g)||[s.body],n=0;
+ $('body').innerHTML=seg.map(v=>{let x=n/s.body.length;n+=v.length;return q>=x&&q<n/s.body.length&&raw>lead?'<mark>'+v+'</mark>':v}).join('');
+ const nf=k===2?Math.max(0,D[ch].walk.steps.filter(b=>b.at<=a.currentTime+.015).length-1):Math.min(3,Math.floor(q*4));if(nf!==focus){focus=nf;draw()}if(k===2){$('body').textContent=D[ch].walk.steps[focus].text+'。'}
+}
+function setPlay(){document.body.classList.toggle('paused',a.paused);$('play').textContent=hidden?'看回答':a.paused?(a.currentTime?'▶ 继续':'▶ 播放'):'Ⅱ 暂停'}
+function play(){if(hidden){hidden=false;$('reveal').hidden=true;draw();update()}if(a.ended)a.currentTime=0;a.playbackRate=rate;a.play().catch(e=>{if(e.name!=='AbortError')$('hint').textContent='语音未能启动，请点击播放或换用 Edge 浏览器。'})}
+function go(c,j,start=false,time=0){
+ a.pause();$('diagram').classList.remove('zoomed');$('zoom').textContent='放大图解 ↗';ch=c;k=j;focus=0;opt=defaults[c];hidden=exam&&j>=4;
+ $('hint').textContent='';$('title').textContent=D[c].title;$('topic').textContent='A'+String(c+1).padStart(2,'0')+'  /  '+D[c].tag;
+ $('tabs').innerHTML=S.map((name,i)=>'<button class="'+(j===i?'on':'')+'" data-id="'+i+'">'+name+'</button>').join('');
+ $('cue').textContent=(j>=4?S[j]+' · ':'')+cur().cue+(j>=4?'？':'');
+ $('reveal').hidden=!hidden;
+ $('body').textContent=hidden?'先用自己的话回答，给出一个项目例子，再说出失败时的处理方式。':'';
+ $('exTitle').textContent=extras[c][0];$('exBody').innerHTML='<pre>'+esc(extras[c][1])+'</pre><p>'+extras[c][2]+'</p>';$('extra').open=false;
+ $('prev').disabled=c===13&&j===(exam?4:0);$('next').disabled=c===12&&j===6;
+ $('mode').textContent=exam?'退出模拟面试':'进入模拟面试';
+ a.src=cur().audio;a.playbackRate=rate;a.currentTime=time;list();draw();update();setPlay();chapterLinks();if(start&&!hidden)play()
+}
+function move(delta,run){
+ let i=k+delta,c=ch;if(i>6){c++;i=exam?4:0}if(i<(exam?4:0)){c--;i=6}
+ if(c===D.length)c=0;else if(c===-1)c=D.length-1;else if(c===13&&ch===12){$('hint').textContent='31 章已走完，可以从目录复习。';return}if(c<0||c>=D.length){$('hint').textContent='本轮结束，可以从目录选择待复习章节。';return}go(c,i,run)
+}
+a.ontimeupdate=update;a.onplay=setPlay;a.onpause=setPlay;a.onended=()=>{if(!done.includes(ch*7+k))done.push(ch*7+k);list();setPlay();if(auto)move(1,true)};
+$('play').onclick=()=>a.paused?play():a.pause();$('reveal').onclick=play;$('again').onclick=()=>{a.currentTime=0;play()};
+$('auto').onclick=()=>{auto=!auto;$('auto').textContent=auto?'连播 ✓':'单段'};
+$('speed').onchange=e=>{rate=parseFloat(e.target.value);a.playbackRate=rate};
+$('mode').onclick=()=>{exam=!exam;go(ch,exam?4:0)};
+$('star').onclick=()=>{stars=stars.includes(ch)?stars.filter(x=>x!==ch):stars.concat(ch);list()};
+$('list').onclick=e=>{let b=e.target.closest('button');if(b){go(+b.dataset.ch,exam?4:0,!a.paused);$('side').classList.remove('open')}};
+$('tabs').onclick=e=>{let b=e.target.closest('button');if(b){if(+b.dataset.id<4)exam=false;go(ch,+b.dataset.id,!a.paused)}};
+$('lab').onclick=e=>{let b=e.target.closest('button');if(b){opt=+b.dataset.opt;draw()}};
+$('prev').onclick=()=>move(-1,!a.paused);$('next').onclick=()=>move(1,!a.paused);
+$('showList').onclick=()=>$('side').classList.toggle('open');
+$('seek').oninput=e=>{let t=e.target.value/1000*total(D[ch]),j=0;while(j<6&&t>=D[ch].scenes[j].duration){t-=D[ch].scenes[j].duration;j++}if(j===k){a.currentTime=t;update()}else{if(j<4)exam=false;go(ch,j,!a.paused,t)}};
+$('close').onclick=()=>$('modal').close();
+function dialog(html){a.pause();$('content').innerHTML=html;$('modal').showModal();$('modal').scrollTop=0}
+$('notes').onclick=()=>dialog('<h2>'+D[ch].tag+' · 讲义</h2>'+D[ch].scenes.map((s,i)=>'<h3>'+S[i]+' · '+s.cue+'</h3><p>'+s.body+'</p>').join(''));
+$('guide').onclick=()=>dialog('<h2>把原理讲成自己的答案</h2><p>先说结论和约束，再说实现与取舍，用一个验证动作收尾。追问时主动说明失败边界和替代方案。</p><h3>开口模板</h3><p>「当时遇到的是……，约束是……。我选择……，因为……。如果……失败，就……。要证明有效，我会对照……」</p><p>企微群咨询与 Hot Potato 是案例背景。索引、告警、重试预算、阈值和百分比均用于推演。没有做过的方案用“我会这样设计”，不把练习数据当线上成绩。</p><h3>资料与延伸阅读</h3>'+sources.map(([name,url])=>'<p><a target="_blank" rel="noopener" href="'+url+'">'+name+' ↗</a></p>').join(''));
+const sources=[['Study 原理图解 · 形式参考','https://moubing.github.io/study/'],['Hot Potato · 项目交接机制','https://github.com/'],['LangGraph · 状态持久化','https://docs.langchain.com/oss/python/langgraph/persistence'],['LangGraph · Graph API','https://docs.langchain.com/oss/python/langgraph/use-graph-api'],['ReAct 论文','https://arxiv.org/abs/2210.03629'],['pgvector · 索引与距离','https://github.com/pgvector/pgvector'],['MCP · 协议架构','https://modelcontextprotocol.io/docs/learn/architecture'],['Langfuse · Token 和成本','https://langfuse.com/docs/observability/features/token-and-cost-tracking'],['Prometheus · 直方图','https://prometheus.io/docs/practices/histograms/'],['Sentence Transformers · 召回与重排','https://www.sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html']];
+document.onkeydown=e=>{if($('modal').open||e.target.matches('select,input')||e.ctrlKey||e.altKey||e.metaKey)return;if(e.code==='Space'){e.preventDefault();$('play').click()}if(e.key==='ArrowRight')jump(5);if(e.key==='ArrowLeft')jump(-5);if(e.key.toLowerCase()==='f')$('fs').click();if(e.key.toLowerCase()==='r')$('again').click()};
+$('whole').textContent='31 章　·　'+T(D.reduce((x,y)=>x+total(y),0))+'　·　晓晓中文配音';
+if(/^#A(0[1-9]|[12][0-9]|3[01])(-[1-7])?$/.test(location.hash)){ch=Number(location.hash.slice(2,4))-1;k=Number(location.hash.slice(5)||1)-1}go(ch,k)
+</script></body></html>

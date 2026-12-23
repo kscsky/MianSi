@@ -1,0 +1,103 @@
+条件路由 · 纯函数模拟
+state = {"hits": 0, "allowed": True} ## state['hits'] ## 先看状态，知识库没有命中，当前身份有查询权限
+def route(s):
+    if not s["allowed"]: return "human"
+    if s["hits"]: return "reply"
+    return "logs" ## route(state) ## 这里先检查权限，再判断命中数，两个条件都没触发，所以进入日志节点
+state["hits"] = 2 ## route(state) ## 把命中数改成二，再走一次相同的函数，这次返回回复节点
+state["allowed"] = False
+print(route(state)) ## route(state) ## 最后撤销权限，即使有命中也转人工，这就是条件顺序的作用
+
+有限循环 · 重复动作检测
+actions = ["logs", "code", "code"] ## actions ## 用三个预设动作模拟模型输出，最后一次重复查询代码
+seen = set()
+limit = 3 ## limit ## 用集合记住已经执行的动作，再给循环设置三步预算
+for action in actions[:limit]:
+    if action in seen: break
+    seen.add(action) ## sorted(seen) ## 前两次把动作加入集合，第三次发现重复，直接跳出循环
+print(len(seen)) ## len(seen) ## 实际只执行两次，真实业务还要把规范化参数加入去重键
+
+倒数排名融合 · RRF
+lex = ["A", "C", "B"]
+vec = ["B", "A", "D"] ## vec ## 两路返回的编号顺序不同，先把两份名单保留下来
+scores = {}
+for lane in (lex, vec):
+    for i, doc in enumerate(lane, 1):
+        old = scores.get(doc, 0)
+        scores[doc] = old + 1 / (60 + i) ## round(scores["A"],5) ## 名次从一开始，给已有分数累加一个倒数，甲在两份榜单里都出现了
+rank = sorted(scores, key=scores.get,
+              reverse=True) ## rank ## 按累计分降序排列，甲和乙排在只出现一次的候选之前
+print(rank[:2]) ## rank[:2] ## 截取前两条交给后续重排，常数六十只是这次演示的取值
+
+重排前后 · 模拟交叉编码器分数
+docs = ["A", "B", "C", "D"] ## docs[:3] ## 正确资料是第四条，直接截取前三会漏掉它
+score = dict(A=.2, B=.6, C=.5, D=.9) ## score["D"] ## 为了把排序过程看清楚，这里用预先给定的四个相关性分数代替模型推理
+rank = sorted(docs, key=score.get,
+              reverse=True) ## rank ## 把分数作为排序依据，降序排列，第四条移动到了第一位
+print("D" in rank[:3]) ## "D" in rank[:3] ## 再检查前三条，目标资料现在已经进入送给模型的上下文
+
+索引召回 · 精确结果作基准
+dist = {"A": .1, "B": .2, "C": .3} ## dist["A"] ## 用三个预先算好的距离代替数据库查询，距离越小越接近
+exact = sorted(dist, key=dist.get)[:2] ## exact ## 对全表排序选出前两条，作为精确检索的基准
+ann = ["A", "C"]
+hit = set(exact) & set(ann) ## sorted(hit) ## 假设近似索引返回甲和丙，求交集后只剩甲
+print(len(hit) / len(exact)) ## len(hit)/len(exact) ## 找回两条中的一条，所以近似索引召回率为一半，这不等于问答正确率
+
+工具校验 · 协议调用前的应用逻辑
+call = {"minutes": 10} ## call ## 模型只提议查询最近十分钟，不能指定自己的商户身份
+allowed = set(call) == {"minutes"}
+n = call["minutes"] ## allowed ## 先检查字段集合，再取出时间范围，额外字段不能悄悄混进来
+valid = type(n) is int and 1 <= n <= 30 ## valid ## 检查输入值是整数且没有超过三十分钟，格式正确还不够
+tenant = "T7"
+job = (tenant,n) if allowed and valid else None
+print(job) ## job ## 身份由服务端提供，检查通过才生成工具任务，真正服务端仍要验证权限
+
+线程隔离 · 话题定位
+msg = {"ref": "a1", "room": "R"} ## msg["ref"] ## 这条追问引用了第一条消息，先取出引用编号
+tenant = "T7"
+key = tenant, msg["room"], msg["ref"] ## key ## 组合商户、群和引用作为演示用的线程键，避免只按群号取历史
+db = {key: "退款"}
+topic = db.get(key, "澄清") ## topic ## 当前商户能根据引用恢复退款话题
+print(db.get(("T8","R","a1"), "澄清")) ## db.get(("T8","R","a1"),"澄清") ## 换一个商户，相同群号和引用无法直接取出原记录，进入澄清流程
+
+重试预算 · 不执行真实等待
+attempts = 3 ## attempts ## 最大尝试次数包含第一次调用，所以三次尝试只有两次等待
+delays = [2**n for n in range(attempts-1)] ## delays ## 指数从零开始，生成一秒和两秒两段间隔
+spent = sum(delays) + attempts * 2 ## spent ## 假设每次调用最多两秒，加上退避，最坏总时间为九秒
+print(spent <= 8) ## spent<=8 ## 用户总时限只有八秒，这套配置超出预算，需要收紧超时或减少重试
+
+追踪拆账 · 模拟生成节点
+calls = [500, 3000, 3500] ## calls ## 先从追踪记录中只取生成节点，避免父节点和子节点重复计数
+total = sum(calls) ## total ## 三次模型调用相加，共用七千个词元
+peak = max(range(len(calls)),
+           key=calls.__getitem__) ## peak+1 ## 找到用量最大的节点，列表索引加一，得到第三次调用
+print(calls[peak] / total) ## calls[peak]/total ## 它单独占一半，下一步需要分开看这次输入和输出
+
+分位数 · 最近秩法
+from math import ceil
+ms = [100]*90 + [2000]*5 + [12000]*5 ## len(ms) ## 构造一百个请求，九十个很快，最慢五个需要十二秒
+rank = ceil(.95 * len(ms)) ## rank ## 百分之九十五乘样本数再向上取整，得到第九十五名
+p95 = sorted(ms)[rank-1] ## p95 ## 列表从零编号，所以取下标九十四，结果两千毫秒
+print(max(ms)) ## max(ms) ## 最大值仍有一万二千毫秒，说明分位数达标也要关注更慢的尾部
+
+评测 · 同一批候选的三种分母
+gold = {"A","B","C"}
+top = ["A","D","C","F","G"] ## len(gold) ## 标注相关文档有三份，返回列表一共五份
+hits = len(gold.intersection(top)) ## hits ## 求交集并计数，实际拿到两份正确资料
+hit = int(hits > 0)
+recall = hits / len(gold) ## (hit,round(recall,3)) ## 命中指标只看有没有，所以是一，召回率则是二除以三
+print(hits / len(top)) ## hits/len(top) ## 把分母改成实际返回的五份，得到精确率零点四
+
+阈值实验 · 分数和人工标签
+scores = [.99,.97,.94,.91,.86,.83,.76,.64,.53,.42]
+wrong = {5,7,9} ## len(scores) ## 十条样本，错误样本由人工标记，集合里存的是从零开始的下标
+auto = [i for i,s in enumerate(scores)
+        if s >= .8] ## auto ## 选出评分不低于零点八的六条，其他问题转人工
+correct = set(auto) - wrong ## len(correct) ## 从被自动回复的集合移除人工判错的记录，一共五条正确
+print(len(correct) / len(auto)) ## round(len(correct)/len(auto),3) ## 五除以六约为百分之八十三，分母不是这里的全部十条
+
+效果统计 · 仅作教学演算
+all_cases, repeat = 1000, 300 ## repeat ## 一千次咨询里有三百次重复问题，先明确统计单位是咨询事件
+answered, solved = 120, 90 ## answered/repeat ## 直接回复一百二十次，除以三百得到百分之四十
+rate = solved / repeat ## rate ## 有证据确认独立解决的只有九十次，分母相同，结果降到百分之三十
+print(solved / all_cases) ## solved/all_cases ## 如果问的是占所有咨询的比例，分母换成一千，结果只有百分之九

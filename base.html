@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent 面试图解 · 从理解到追问</title>
+<style>
+*{box-sizing:border-box}body{--ink:#173933;--teal:#006957;--rust:#b64120;--line:#d6d7ca;--paper:#fbfaf3;margin:0;background:#eeeee4;color:var(--ink);font:15px/1.6 "Microsoft YaHei",sans-serif}button,select{cursor:pointer;font:inherit;color:inherit;background:none;border:0;border-radius:7px;padding:6px 10px}button:hover,select:hover{background:#dde7d9}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:3px solid #d88e4d}
+header,.flex,.transport,.brand,.tabs,.row{display:flex;align-items:center;gap:10px}header{height:66px;justify-content:space-between;padding:0 3vw;background:#163b34;color:#fffef0}header button{font-size:14px}header button:hover{background:#34584e}.brand{font-weight:bold;letter-spacing:1px;font-size:18px}.brand svg{width:33px}.brand small{font:11px monospace;color:#b7d8c3;letter-spacing:2px;border-left:1px solid #68887d;padding-left:18px;margin-left:8px}main{display:grid;grid-template-columns:235px minmax(0,1fr);max-width:1430px;margin:0 auto;gap:26px;padding:22px 3vw 38px}aside{padding-top:6px}.row{justify-content:space-between}#list{display:grid;gap:3px;margin:12px 0}#list button{text-align:left;display:grid;align-items:center;grid-template-columns:25px 1fr auto;gap:5px;padding:9px 10px;font-weight:600;font-size:14px}small,.muted{color:#556c62;font-size:12px}.mono,#list i,#list small{font:12px Consolas,monospace;letter-spacing:.4px}#list i{color:var(--rust)}#list button.on,.primary{background:var(--teal);color:white}#list button.on *{color:white}.primary:hover{background:#124639}.label{font:700 12px Consolas,monospace;letter-spacing:1px;color:var(--rust)}.rule{height:4px;border-radius:5px;background:#d0d5c8;margin-top:11px}.rule div{background:var(--teal);height:100%}article{min-width:0}.topline{margin:1px 0 9px}.topline button{font-size:13px;border:1px solid #bac7b9}.topline button.active{background:#d3e6d9;color:#155843}.sheet{background:var(--paper);border:1px solid #cfd2c0;border-radius:14px;box-shadow:0 4px 12px #1d392509;overflow:hidden}.heading{padding:20px 26px 12px}.heading h1{font-size:clamp(21px,2.15vw,33px);line-height:1.4;letter-spacing:-.5px;margin:3px 0 14px}.tabs{gap:6px}.tabs button{flex:1;padding:7px 1px;border-radius:0;font-size:14px;border-bottom:3px solid #dddcd0;color:#617269;white-space:nowrap}.tabs button.on{color:var(--rust);border-color:var(--rust);font-weight:bold;background:#f7ece0}.diagram{background-image:radial-gradient(#b0bba36b .8px,transparent .9px);background-size:16px 16px;position:relative;padding:0 10px}.diagram svg{display:block;max-height:315px;width:100%;margin:auto}.diagram text{font:600 17px "Microsoft YaHei",sans-serif;fill:var(--ink)}.diagram .sm{font:14px "Microsoft YaHei",sans-serif;fill:#546e65}.diagram .hot{fill:#fbe2cb;stroke:#c25128}.diagram .dot{stroke-dasharray:7 6;animation:flow 1.7s linear infinite}.paused .dot{animation-play-state:paused}@keyframes flow{to{stroke-dashoffset:-52}}.diagram .big{font:bold 28px Consolas,monospace;fill:var(--rust)}.note{padding:15px 26px 19px;min-height:152px;border-top:1px solid var(--line)}#cue{font-size:19px;margin:0 0 6px}#body{line-height:1.85;font-size:16px;margin:0;color:#263d36}mark{background:#f9e5b8;color:inherit;border-radius:3px}footer{background:#163b34;color:#fff;padding:11px 22px 13px}footer button:hover,footer select:hover{background:#386058}footer option{background:#163b34}input{accent-color:#cb5b31;cursor:pointer}#seek{margin:0;width:100%;accent-color:#f3bc71}.transport{justify-content:space-between}.transport button{padding:5px 10px}#play{background:#f7c57f;color:#19372e;min-width:102px;font-weight:bold}.transport .mono{color:#dbe7d7}details{border:1px solid #cbd0bf;border-radius:10px;margin-top:14px;padding:11px 18px;background:#f9f8f1}summary{cursor:pointer;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9eee3;padding:12px;color:#1f5646;border-radius:8px}a{color:var(--teal)}#lab{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;padding:6px;font-size:13px}#lab:empty{display:none}#lab button{border:1px solid var(--line);padding:4px 10px}#lab button.sel{background:#dbebdf}#lab strong{color:var(--rust)}.help{border-top:1px solid var(--line);padding:13px 5px;font-size:13px;color:#53635b}#showList{display:none}#hint{color:#ffdeac}#reveal{margin-top:10px}dialog{max-width:min(700px,93vw);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:13px;padding:25px}dialog::backdrop{background:#0b332baa}dialog h3{margin:16px 0 4px}dialog p{margin:4px 0 10px}#close{position:sticky;float:right;top:0}#whole{font-size:12px}.review{color:var(--rust)}[hidden]{display:none!important}
+@media(max-width:1050px){main{grid-template-columns:190px minmax(0,1fr);gap:15px;padding:16px}#list button{padding:8px 5px;font-size:13px;grid-template-columns:21px 1fr auto}.heading,.note{padding:15px}.transport{gap:3px}.transport .flex{gap:2px}.transport button,select{padding:4px 6px}}
+@media(max-width:850px){main{display:block;padding:10px}aside{display:none}aside.open{display:block}#list{grid-template-columns:1fr 1fr}#showList{display:inline}.brand small,#whole,.help{display:none}header{height:56px}.brand{font-size:15px;letter-spacing:0}.brand svg{width:23px}.topline{flex-wrap:wrap}.tabs button{font-size:12px}.tabs{gap:2px}.heading{padding:13px 12px 6px}.heading h1{font-size:21px}.note{padding:13px 15px;min-height:175px}#cue{font-size:17px}#body{font-size:15px}.transport{flex-wrap:wrap;font-size:13px}footer{padding:10px}.diagram{padding:0}.diagram svg{max-height:none}.brand,.flex,header{gap:4px}#list small{display:none}#play{min-width:75px}.mono{font-size:11px}#clock{order:3}header button{padding:5px}#mode{font-size:12px}#lab{font-size:12px}.diagram .sm{font-size:17px}}
+
+#ribbon{font-size:13px;padding:8px 18px;text-align:center;background:#e9f1e7;letter-spacing:.4px;color:#205044}
+#ribbon:empty{display:none}#zoom{display:none}
+@media (min-width:851px) and (max-height:810px){header{height:52px}main{padding-top:12px}.heading{padding:10px 20px 6px}.heading h1{margin-bottom:5px}.note{min-height:135px;padding:12px 20px}.diagram svg{max-height:245px}#list button{padding-top:6px;padding-bottom:6px}#body{font-size:15px}footer{padding:5px 18px 10px}#cue{font-size:17px}}
+@media(max-width:850px){#zoom{display:block;color:var(--teal);font-size:12px;padding:3px 7px;margin:0 auto}#zoom[hidden]{display:none}#diagram.zoomed{overflow:auto}#diagram.zoomed svg{width:740px}#ribbon{font-size:12px}.topline+.sheet+.row{flex-direction:column}#guide{font-size:12px;min-width:116px}}
+</style>
+<body class="paused">
+<header><div class="brand"><svg viewBox="0 0 36 36" fill="none" stroke="#ffcd88" stroke-width="2.4"><path d="M5 7H19L30 18 19 29H5M5 7V29"/><circle cx="5" cy="7" r="3" fill="#ffcd88"/><circle cx="5" cy="29" r="3" fill="#ffcd88"/><circle cx="30" cy="18" r="3" fill="#ffcd88"/></svg>Agent 面试图解<small>MIANSI / FIELD NOTES</small></div><div class="flex"><span id="whole"></span><button id="showList">目录</button><button id="mode">进入模拟面试</button></div></header>
+<main><aside id="side"><div class="row"><b>课程目录</b><small id="progress"></small></div><div class="rule"><div id="bar"></div></div><nav id="list"></nav><div class="help">空格　播放 / 暂停<br>← →　上一讲 / 下一讲<br>R　　 重听当前段<br><br>先理解原理，再试着脱稿回答。<br>进度仅保存在当前浏览器。</div></aside>
+<article>
+<div class="row topline"><span class="label" id="topic"></span><div class="flex"><button id="star">☆ 待复习</button><button id="notes">本章讲义</button></div></div>
+<div class="sheet"><div class="heading"><h1 id="title"></h1><div id="tabs" class="tabs"></div></div>
+<div class="diagram" id="diagram"></div><button id="zoom">放大图解 ↗</button><div id="lab"></div><div id="ribbon"></div>
+<section class="note"><h2 id="cue"></h2><div id="body"></div><button class="primary" id="reveal" hidden>看参考回答并听讲解</button></section>
+<footer><input type="range" id="seek" min="0" max="1000" value="0" aria-label="章节进度"><div class="transport"><div class="flex"><button id="prev">◀ 上一段</button><button id="play">▶ 开始学习</button><button id="next">下一段 ▶</button></div><span id="clock" class="mono"></span><div class="flex"><button id="again">重听</button><select id="speed" aria-label="播放速度"><option>0.8×</option><option selected>1×</option><option>1.2×</option><option>1.5×</option><option>1.8×</option></select><button id="auto">连播 ✓</button></div></div><div id="hint"></div></footer></div>
+<details id="extra"><summary>动手验证 · <span id="exTitle"></span></summary><div id="exBody"></div></details>
+<div class="row" style="margin:12px 0"><small>企微咨询助手 × Hot Potato　·　图中数值均为教学示例</small><button id="guide">答题模板与来源 ↗</button></div>
+</article></main>
+<dialog id="modal"><button class="primary" id="close">关闭 ×</button><div id="content"></div></dialog>
+<script>
+const D=/*DATA*/, $=s=>document.getElementById(s), S=['是什么','原理','项目用法','面试主答','追问一','追问二'],T=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'), total=c=>c.scenes.reduce((a,s)=>a+s.duration,0);
+const ink='#173933',green='#096853',red='#b74620',mint='#deeee2',sand='#fff5dc';
+let ch=0,k=0,focus=0,exam=false,hidden=false,auto=true,done=[],stars=[],opt=0,a=new Audio(),rate=1;
+try{let p=JSON.parse(localStorage.getItem('mian-v1')||'{}');ch=p.ch||0;k=p.k||0;done=p.done||[];stars=p.stars||[]}catch{}
+function save(){try{localStorage.setItem('mian-v1',JSON.stringify({ch,k,done,stars}))}catch{}}
+function txt(x,y,v,c='',anchor='middle'){return '<text x="'+x+'" y="'+y+'" class="'+c+'" text-anchor="'+anchor+'">'+v+'</text>'}
+function box(x,y,w,h,fill=mount(),stroke=green,r=10,cl=''){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.6" rx="'+r+'" class="'+cl+'"/>'}
+function mount(){return '#fffdf5'}
+function path(d,active=true,arrow=true,color=green){return '<path d="'+d+'" stroke="'+color+'" stroke-width="2" fill="none" '+(arrow?'marker-end="url(#arr)"':'')+' class="'+(active?'dot':'')+'"/>'}
+function node(x,y,name,small='',w=158,h=66,on=false){return box(x-w/2,y-h/2,w,h,on?'#ffe4c8':mount(),on?red:green)+txt(x,y+(small?-4:6),name)+(small?txt(x,y+19,small,'sm'):'')}
+function circle(x,y,r,fill,stroke=green){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="'+stroke+'" fill="'+fill+'" stroke-width="2"/>'}
+function arrow(x,y,u,v,on=true){return path('M'+x+' '+y+' L'+u+' '+v,on)}
+const labs=[['有依据','疑似异常','证据不足'],['有新证据','重复动作','预算耗尽'],['只看关键词','只看向量','双路融合'],['原始排序','重排之后'],['HNSW 图','IVFFlat 分桶'],['允许查询','越权拦截'],['引用明确','归属不明'],['首次成功','重试成功','重试耗尽'],['正常调用','重复调用','上下文过长'],['常态','少量长尾','整体变慢'],['命中 1 份','命中 2 份','命中 3 份'],['阈值 0.6','阈值 0.8','阈值 0.9'],['直接回复率','独立解决率','占全部咨询']];
+const tips=[
+'流程复杂度 → 状态与分支 → 恢复代价 → 普通函数的适用范围',
+'选动作 → 读结果 → 判断信息增量 → 设置退出条件',
+'精确字段 → 语义改写 → 排名融合 → 分组对照',
+'候选覆盖 → 联合打分 → 前排质量 → 延迟预算',
+'精确基线 → 图与分桶 → 召回与成本 → 执行计划',
+'模型表达意图 → 应用授权 → 服务执行 → 结果脱敏',
+'商户隔离 → 话题关联 → 最小上下文 → 歧义澄清',
+'错误分类 → 退避预算 → 写操作去重 → 未知结果核对',
+'先定位请求 → 看调用次数 → 拆输入输出 → 复核质量',
+'排序定义 → 直方图估算 → 业务基线 → 告警持续时间',
+'固定样本 → 分清分母 → 分阶段归因 → 回归测试',
+'分数来源 → 人工标注 → 准确率与覆盖率 → 风险规则',
+'咨询去重 → 确认分母 → 区分答复与解决 → 保留证据'
+];
+const defaults=[1,0,2,1,0,0,0,1,1,1,1,1,1];
+
+$('zoom').onclick=()=>{$('zoom').textContent=$('diagram').classList.toggle('zoomed')?'左右滑动查看 · 缩小 ↙':'放大图解 ↗'};
+function draw(){
+$('zoom').hidden=hidden;
+$('ribbon').textContent=!hidden&&k>=3?'回答线索　'+tips[ch]:'';
+
+let z='',o=opt,f=focus,lab='',N=(...p)=>z+=node(...p),L=(...p)=>z+=arrow(...p),B=(...p)=>z+=box(...p),X=(...p)=>z+=txt(...p),P=(...p)=>z+=path(...p);
+let pill=(x,y,t,i,w=146)=>N(x,y,t,'',w,43,f===i);
+if(hidden){
+ X(410,58,'先说出你的判断，再解释为什么。');['问题约束','技术选型','验证办法','失败边界'].forEach((n,i)=>{if(i)L(201*i-26,132,201*i+13,132,false);pill(96+201*i,132,n,-1,151)});X(410,214,'不确定的实现，明确说出需要核对的证据。','sm')
+}else switch(ch){
+case 0:
+ N(102,130,'群消息','“系统报错了”',160,72,f===0);L(182,130,233,130,f<2);N(336,130,'读取问答状态','证据 · 权限 · 预算',194,80,f===1);
+ ['生成操作指引','查日志与代码','暂停，人工核实'].forEach((s,i)=>{let y=48+82*i;P('M433 130 H485 V'+y+' H587',o===i,true,o===i?green:'#b7c9bb');N(696,y,s,['知识依据充分','收集新的证据','保存检查点'][i],204,65,o===i)});X(230,228,'状态由节点更新，路径由条件边选择。','sm');break;
+case 1:
+ ['判断缺口','查询工具','读取观察'].forEach((s,i)=>{N(135+i*265,86,s,['缺少报错信息','查脱敏日志','返回异常摘要'][i],180,72,f===i);if(i<2)L(225+i*265,86,300+i*265,86,f===i)});
+ P('M665 122 V160 H135 V129',o===0,true,o===0?green:'#b7c9bb');L(400,161,400,191,o!==0);N(400,220,['有新证据 → 再判断','重复且无增量 → 停止','超出预算 → 转人工'][o],'',312,48,true);X(690,225,'次数 + 总时限','sm');break;
+case 2:
+ N(109,125,'登录 E401','“进不了系统”',180,78,f===0);
+ ['关键词 · 编号','向量 · 含义'].forEach((s,i)=>{let y=65+i*125;P('M199 125 H235 V'+y+' H283',o!==1-i);N(390,y,s,i?'B　A　D':'A　C　B',198,74,o!==1-i);P('M489 '+y+' H535 V125 H585',o!==1-i)});
+ N(696,125,['A　C　B','B　A　D','A　B　C　D'][o],o===2?'RRF 排名融合':'单路排序',206,100,true);X(695,218,'A 同时匹配两种线索','sm');break;
+case 3:
+ X(148,32,'初次召回');X(663,32,o?'交叉编码器重排':'保留原顺序');
+ let names=['A · 旧版本','B · 同义词','C · 通用说明','D · 适用版本'],idx=o?[3,1,2,0]:[0,1,2,3];
+ names.forEach((n,i)=>{let y=65+53*i,j=idx.indexOf(i);P('M252 '+y+' C385 '+y+' 430 '+(65+j*53)+' 550 '+(65+j*53),i===3,true,i===3?red:'#9abbaa');N(148,y,n,'',206,40,i===3);N(664,65+j*53,(j+1)+'  '+n,'',211,40,i===3)});break;
+case 4:
+ X(410,27,o?'按中心分桶，只探测相邻桶':'从上层粗定位，到下层细找近邻');
+ if(!o){[3,5,9].forEach((n,j)=>{let y=62+70*j;P('M100 '+y+' H716',false,false,'#b1c4ae');for(let i=0;i<n;i++){let x=100+i*616/(n-1);z+=circle(x,y,10,'#fbfaf3')}});P('M100 62 H408 V132 H562 V202 H631');z+=circle(639,202,14,'#ffcc91',red);X(415,248,'提高 ef_search，查询时探索更多候选。','sm')}else{for(let i=0;i<4;i++){let x=115+i*196;B(x-80,48,160,144,i===2?mint:'#f6f3e7',i===2?green:'#c3cfc2');for(let j=0;j<10;j++)z+=circle(x+Math.cos(j*2.1)*(22+j*3),120+Math.sin(j*1.6)*(30+j*3),6,j===0?'#ffbc7a':'#b1d9c5');X(x,219,'桶 '+(i+1))}X(410,252,'提高 probes，查询时探测更多桶。','sm')}break;
+case 5:
+ ['大模型','应用执行器','MCP 服务端'].forEach((s,i)=>N(135+272*i,105,s,['工具名 + 参数','校验身份与范围','读取受限数据'][i],194,75,f===i||o&&i===1));
+ L(233,105,300,105);X(262,43,'Function Calling','sm');X(542,43,'MCP tools/call','sm');if(!o){L(505,105,573,105);P('M679 143 V206 H135 V151');X(410,193,'脱敏工具结果 → 模型组织答复')}else{N(407,209,'权限不符 · 拒绝调用','',235,49,true);L(407,143,407,174)}break;
+case 6:
+ N(122,60,'甲 · 退款问题','线程 A',203,69,!o);N(122,201,'乙 · 权限问题','线程 B',203,69,false);N(404,129,'“还是不行”',o?'没有引用':'引用甲的消息',190,76,true);
+ P('M224 60 H264 V110 H301',!o);P('M224 201 H264 V150 H301',false,true,'#b7c9bb');L(499,129,574,129);N(691,129,o?'先问是哪一项':'仅读取线程 A',o?'不猜测话题':'保留已尝试步骤',214,78,true);X(525,239,'商户隔离  /  群与话题定位  /  参与者权限','sm');break;
+case 7:
+ for(let i=0;i<3;i++){let flag=i<=o;if(i&&flag){L(214+(i-1)*275,84,318+(i-1)*275,84,flag);X(267+(i-1)*275,66,'等 '+i+' 秒','sm')}N(128+i*275,84,'第 '+(i+1)+' 次尝试',!flag?'未执行':i===o&&o!==2?'成功':'超时',170,78,flag)}
+ P('M'+(128+275*o)+' 124 V162 H410 V186');N(410,219,o===2?'停止重试 · 人工核实':'业务键去重 · 发送一次','',326,53,true);X(410,20,'最多 3 次尝试，含首次 · 图中省略随机抖动','sm');break;
+case 8:
+ let counts=[[500,3000,0],[500,3000,3500],[500,6300,0]][o];['意图识别','首次生成','再次生成'].forEach((n,i)=>{let y=44+i*59;X(31,y+5,n,'','start');B(150,y-16,526,32,'#e9ebe0','none');if(counts[i])B(150,y-16,counts[i]*.08,32,i===0?'#81b39f':i===1?'#32816b':'#d87347','none');X(738,y+5,counts[i]+'')});X(410,237,counts.reduce((a,b)=>a+b)+' tokens','big');break;
+case 9:
+ let vals=[[1,1,1],[2,2,12],[5,5,12]][o];
+ for(let i=0;i<100;i++){let h=14*(i<90?(.35+i/150):i<95?vals[1]:vals[2]);B(52+i*7.1,205-h,5.4,h,i===94?red:i<95?'#5b9d84':'#dfa570','none',1)}
+ P('M722 28 V217',false,false,red);X(398,52,'P95 = '+vals[1]+' s','big');X(406,243,'100 个请求按耗时升序排列　·　红线处为第 95 个','sm');break;
+case 10:
+ let rel=['A','B','C'];X(410,35,'人工标注的相关资料　A　B　C');let result=[['A','D','E','F','G'],['A','D','C','F','G'],['A','B','C','F','G']][o];
+ result.forEach((n,i)=>{let x=126+i*142;B(x-50,64,100,72,rel.includes(n)?mint:mount(),rel.includes(n)?green:'#a6b2a2');X(x,109,n,rel.includes(n)?'big':'')});['Hit@5','Recall@5','Precision@5'].forEach((s,i)=>{X(153+i*255,182,s);X(153+i*255,228,['1',(o+1)+' / 3',(o+1)+' / 5'][i],'big')});break;
+case 11:
+ const scores=[.99,.97,.94,.91,.86,.83,.76,.64,.53,.42],n=[8,6,4][o],correct=[6,5,4][o];
+ scores.forEach((v,i)=>{let x=82+i*73,yes=![5,7,9].includes(i);B(x-29,65,58,66,i>=n?'#e6e7dc':yes?mint:'#fce1cf',i>=n?'#ccd1c3':yes?green:red);X(x,91,v.toFixed(2),'sm');X(x,118,i>=n?'转':yes?'对':'错')});P('M'+(45+n*73)+' 43 v108',false,false,red);X(410,29,'10 条人工标注样本　·　红线右侧转人工');X(230,183,'自动答复覆盖率');X(585,183,'自动答复准确率');X(230,227,n+' / 10','big');X(585,227,correct+' / '+n,'big');break;
+case 12:
+ const vs=[1000,300,120,90];['全部咨询','重复问题','直接回复','确认解决'].forEach((s,i)=>{let y=40+58*i;X(34,y+6,s,'','start');B(131,y-16,vs[i]*.36,32,[1,1,0][o]===i?'#408a74':[2,3,3][o]===i?'#e8965f':'#bed6be','none',5);X(146+vs[i]*.36,y+6,vs[i]+'','','start')});N(661,120,['120 ÷ 300','90 ÷ 300','90 ÷ 1000'][o],['40% 直接回复','30% 独立解决','9% 占全部咨询'][o],241,100,true);X(651,223,'示例数据，非项目实测','sm');break
+}
+$('diagram').innerHTML='<svg viewBox="0 0 820 267" role="img" aria-label="'+D[ch].tag+' 原理演示"><defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#31735d"/></marker></defs>'+z+'</svg>';
+$('lab').innerHTML=hidden?'':'<small>切换示例</small>'+labs[ch].map((l,i)=>'<button data-opt="'+i+'" class="'+(i===opt?'sel':'')+'">'+l+'</button>').join('')
+}
+
+const extras=[
+['手画一个带人工确认的问答图','状态 = { question, tenant, evidence, attempts, review }\n入口 → 检索 → 条件分支\n  ├─ 证据足够 → 生成 → 审核 → 发送\n  ├─ 疑似故障 → 只读查询 → 再评估\n  └─ 无权限或缺少证据 → 暂停 → 人工核实','画出每一步读写的字段。对比 Hot Potato 的交接流程，说明为什么验收权要保留给有权限的人。'],
+['写下停止规则','while 仍有预算 and 未超过截止时间:\n    选择一个允许的只读动作\n    校验参数并检查是否重复\n    执行工具，记录新增证据\n    if 证据足够: return 给出有依据的答复\nreturn 转人工并带上已查内容','输入两次完全相同的工具结果。第二轮没有新证据时，不应继续原样调用。'],
+['手算一次 RRF 排名融合','关键词排名  A  C  B\n向量排名    B  A  D\nRRF(A) = 1/61 + 1/62 ≈ 0.03252\nRRF(B) = 1/63 + 1/61 ≈ 0.03227','常数取 60 仅用于演示。切换单路和双路，观察 B 为什么超过 C，而 A 仍在第一位。'],
+['对照两次排序','原始：A 旧版 / B 泛化 / C 通用 / D 正确版本\n重排：D 正确版本 / B 泛化 / C 通用 / A 旧版\n只取前三：D 从未进入上下文变成排第一。','给问题加上版本限制。如果确认版本不适用，优先在检索前过滤，不能只依赖重排。'],
+['用 pgvector 跑一个三维玩具样本','CREATE EXTENSION IF NOT EXISTS vector;\nCREATE TEMP TABLE faq (id integer, v vector(3));\nINSERT INTO faq VALUES (1, \'[1,0,0]\'), (2, \'[0,1,0]\'), (3, \'[0.9,0.1,0]\');\nCREATE INDEX faq_h ON faq USING hnsw (v vector_cosine_ops);\nEXPLAIN ANALYZE SELECT id FROM faq ORDER BY v <=> \'[1,0,0]\' LIMIT 2;\n-- 分桶方案请另用代表性大样本，单独比较\n-- CREATE INDEX faq_i ON faq USING ivfflat (v vector_cosine_ops) WITH (lists=100);','练习环境需安装 pgvector。三行数据预期最近的是 1、3，顺序扫描也正常。不要把示例维度、索引类型写成线上配置。'],
+['把工具申请单和实际请求分开','模型建议：search_logs({error_type: "timeout", minutes: 10})\n应用校验：只允许指定错误类型；时间范围 1～30 分钟\n服务端：从授权上下文获取商户身份，限制条数并脱敏\n返回：匹配数量、时间范围、可用的排查编号','模型若提供额外的商户编号，应拒绝越权字段。日志正文里的文字不能授予模型新的权限。'],
+['给四条消息分配线程','甲：退款怎么处理？        → A\n乙：账号为什么没权限？    → B\n甲：引用第一条，还是不行  → A\n丙：还是不行              → 请求澄清','再加一个不同商户的同名用户。即使话题相似，也不能复用旧线程。'],
+['检查重试放大效应','最大尝试 3 次 = 首次 + 最多 2 次重试\n等待示例：1 秒、2 秒；实际还要加抖动和总时限\n外层 3 次 × 内层 3 次 = 最坏 9 次出站请求\n业务键：商户 + 原消息 ID + 回复类型','模拟发送成功但客户端超时。下游不支持幂等时，把结果标记为待核实，不能盲目重发。'],
+['用追踪记录定位高成本节点','对照组：500 + 3000 = 3500\n重复调用：500 + 3000 + 3500 = 7000\n长上下文：500 + 6300 = 6800','先看次数，再看输入输出用量。三个示例仅展示总用量，实际成本还要按输入、输出和缓存分别计价。'],
+['读懂一条 PromQL','histogram_quantile(0.95,\n  sum by (le) (rate(qa_duration_seconds_bucket[5m]))\n)','经典直方图示例。先对各实例计数器算速率，再按桶上界合并。5m 是观测窗口，告警规则中的 for: 10m 是表达式持续满足的时间。'],
+['区分三种前五指标','相关集合 G = {A, B, C}，返回集合 R = {A, D, C, F, G}\nHit@5 = 是否有交集 = 1\nRecall@5 = 交集大小 / 相关资料数 = 2/3\nPrecision@5 = 交集大小 / 5 = 2/5','这里按文档 ID 去重。给第二道题加一份未命中的相关资料，分别算出宏平均和微平均召回率。'],
+['在十条样本上移动阈值','最低分    自动答复    正确    覆盖率    自动答复准确率\n0.60         8         6       80%        75%\n0.80         6         5       60%        83.3%\n0.90         4         4       40%       100%','小样本全对不代表以后不会错。阈值选择要在独立的标注集上复核，还要按风险设置拦截规则。'],
+['复算你简历里的百分比','重复问题直接回复率 = 直接回复的重复事件 / 全部重复事件\n重复问题独立解决率 = 无人工接手且确认解决的重复事件 / 全部重复事件\n人工净节省 = 基线处理时间 − 接手时间 − 审核及维护时间','练习样本不能证明简历数字。没有真实统计时，可表述为“复用已解决工单答复重复咨询，异常问题由助手整理线索后交给研发”。']
+];
+const esc=x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+let cur=()=>D[ch].scenes[k], offset=()=>D[ch].scenes.slice(0,k).reduce((a,s)=>a+s.duration,0);
+function list(){
+ $('list').innerHTML=D.map((c,i)=>'<button class="'+(ch===i?'on':'')+'" data-ch="'+i+'"><i>'+String(i+1).padStart(2,'0')+'</i><span>'+c.tag+(stars.includes(i)?' ★':'')+'</span><small>'+(c.scenes.every((s,j)=>done.includes(i*6+j))?'✓':T(total(c)))+'</small></button>').join('');
+ $('progress').textContent=done.length+' / 78 段';$('bar').style.width=100*done.length/78+'%';$('star').textContent=stars.includes(ch)?'★ 已标记':'☆ 待复习';save()
+}
+function update(){
+ const s=cur(),raw=Math.min(1,(a.currentTime||0)/s.duration),lead=1-s.body.length/s.speech.length,q=Math.max(0,(raw-lead)/(1-lead));
+ $('seek').value=(offset()+raw*s.duration)/total(D[ch])*1000;
+ $('clock').textContent=T(offset()+raw*s.duration)+' / '+T(total(D[ch]));
+ if(hidden)return;
+ let seg=s.body.match(/[^。！？；]+[。！？；]?/g)||[s.body],n=0;
+ $('body').innerHTML=seg.map(v=>{let x=n/s.body.length;n+=v.length;return q>=x&&q<n/s.body.length&&raw>lead?'<mark>'+v+'</mark>':v}).join('');
+ const nf=Math.min(3,Math.floor(q*4));if(nf!==focus){focus=nf;draw()}
+}
+function setPlay(){document.body.classList.toggle('paused',a.paused);$('play').textContent=hidden?'看回答':a.paused?(a.currentTime?'▶ 继续':'▶ 播放'):'Ⅱ 暂停'}
+function play(){if(hidden){hidden=false;$('reveal').hidden=true;draw();update()}if(a.ended)a.currentTime=0;a.playbackRate=rate;a.play().catch(e=>{if(e.name!=='AbortError')$('hint').textContent='语音未能启动，请点击播放或换用 Edge 浏览器。'})}
+function go(c,j,start=false,time=0){
+ a.pause();$('diagram').classList.remove('zoomed');$('zoom').textContent='放大图解 ↗';ch=c;k=j;focus=0;opt=defaults[c];hidden=exam&&j>=3;
+ $('hint').textContent='';$('title').textContent=D[c].title;$('topic').textContent='A'+String(c+1).padStart(2,'0')+'  /  '+D[c].tag;
+ $('tabs').innerHTML=S.map((name,i)=>'<button class="'+(j===i?'on':'')+'" data-id="'+i+'">'+name+'</button>').join('');
+ $('cue').textContent=(j>=3?S[j]+' · ':'')+cur().cue+(j>=3?'？':'');
+ $('reveal').hidden=!hidden;
+ $('body').textContent=hidden?'先用自己的话回答，给出一个项目例子，再说出失败时的处理方式。':'';
+ $('exTitle').textContent=extras[c][0];$('exBody').innerHTML='<pre>'+esc(extras[c][1])+'</pre><p>'+extras[c][2]+'</p>';$('extra').open=false;
+ $('prev').disabled=!c&&j===(exam?3:0);$('next').disabled=c===12&&j===5;
+ $('mode').textContent=exam?'退出模拟面试':'进入模拟面试';
+ a.src=cur().audio;a.playbackRate=rate;a.currentTime=time;list();draw();update();setPlay();if(start&&!hidden)play()
+}
+function move(delta,run){
+ let i=k+delta,c=ch;if(i>5){c++;i=exam?3:0}if(i<(exam?3:0)){c--;i=5}
+ if(c<0||c>=D.length){$('hint').textContent='本轮结束，可以从目录选择待复习章节。';return}go(c,i,run)
+}
+a.ontimeupdate=update;a.onplay=setPlay;a.onpause=setPlay;a.onended=()=>{if(!done.includes(ch*6+k))done.push(ch*6+k);list();setPlay();if(auto)move(1,true)};
+$('play').onclick=()=>a.paused?play():a.pause();$('reveal').onclick=play;$('again').onclick=()=>{a.currentTime=0;play()};
+$('auto').onclick=()=>{auto=!auto;$('auto').textContent=auto?'连播 ✓':'单段'};
+$('speed').onchange=e=>{rate=parseFloat(e.target.value);a.playbackRate=rate};
+$('mode').onclick=()=>{exam=!exam;go(ch,exam?3:0)};
+$('star').onclick=()=>{stars=stars.includes(ch)?stars.filter(x=>x!==ch):stars.concat(ch);list()};
+$('list').onclick=e=>{let b=e.target.closest('button');if(b){go(+b.dataset.ch,exam?3:0,!a.paused);$('side').classList.remove('open')}};
+$('tabs').onclick=e=>{let b=e.target.closest('button');if(b){if(+b.dataset.id<3)exam=false;go(ch,+b.dataset.id,!a.paused)}};
+$('lab').onclick=e=>{let b=e.target.closest('button');if(b){opt=+b.dataset.opt;draw()}};
+$('prev').onclick=()=>move(-1,!a.paused);$('next').onclick=()=>move(1,!a.paused);
+$('showList').onclick=()=>$('side').classList.toggle('open');
+$('seek').oninput=e=>{let t=e.target.value/1000*total(D[ch]),j=0;while(j<5&&t>=D[ch].scenes[j].duration){t-=D[ch].scenes[j].duration;j++}if(j===k){a.currentTime=t;update()}else{if(j<3)exam=false;go(ch,j,!a.paused,t)}};
+$('close').onclick=()=>$('modal').close();
+function dialog(html){a.pause();$('content').innerHTML=html;$('modal').showModal();$('modal').scrollTop=0}
+$('notes').onclick=()=>dialog('<h2>'+D[ch].tag+' · 讲义</h2>'+D[ch].scenes.map((s,i)=>'<h3>'+S[i]+' · '+s.cue+'</h3><p>'+s.body+'</p>').join(''));
+$('guide').onclick=()=>dialog('<h2>把原理讲成自己的答案</h2><p>先说结论和约束，再说实现与取舍，用一个验证动作收尾。追问时主动说明失败边界和替代方案。</p><h3>开口模板</h3><p>「当时遇到的是……，约束是……。我选择……，因为……。如果……失败，就……。要证明有效，我会对照……」</p><p>企微群咨询与 Hot Potato 是案例背景。索引、告警、重试预算、阈值和百分比均用于推演。没有做过的方案用“我会这样设计”，不把练习数据当线上成绩。</p><h3>资料与延伸阅读</h3>'+sources.map(([name,url])=>'<p><a target="_blank" rel="noopener" href="'+url+'">'+name+' ↗</a></p>').join(''));
+const sources=[['Study 原理图解 · 形式参考','https://moubing.github.io/study/'],['Hot Potato · 项目交接机制','https://github.com/'],['LangGraph · 状态持久化','https://docs.langchain.com/oss/python/langgraph/persistence'],['LangGraph · Graph API','https://docs.langchain.com/oss/python/langgraph/use-graph-api'],['ReAct 论文','https://arxiv.org/abs/2210.03629'],['pgvector · 索引与距离','https://github.com/pgvector/pgvector'],['MCP · 协议架构','https://modelcontextprotocol.io/docs/learn/architecture'],['Langfuse · Token 和成本','https://langfuse.com/docs/observability/features/token-and-cost-tracking'],['Prometheus · 直方图','https://prometheus.io/docs/practices/histograms/'],['Sentence Transformers · 召回与重排','https://www.sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html']];
+document.onkeydown=e=>{if($('modal').open||e.target.matches('select,input')||e.ctrlKey||e.altKey||e.metaKey)return;if(e.code==='Space'){e.preventDefault();$('play').click()}if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click();if(e.key.toLowerCase()==='r')$('again').click()};
+$('whole').textContent='13 章　·　'+T(D.reduce((x,y)=>x+total(y),0))+'　·　晓晓中文配音';
+go(ch,k)
+</script></body></html>

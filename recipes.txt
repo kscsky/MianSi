@@ -1,0 +1,264 @@
+LangGraph · 条件边与恢复|先注册检索与核查节点|按状态选择路径|给线程保存进度|查看中断后恢复结果
+graph.add_node("lookup", lookup)
+graph.add_conditional_edges("lookup", route,
+    {"logs":"logs", "human":"human",
+     "reply":"reply"})
+app = graph.compile(checkpointer=store)
+cfg = {"configurable":{"thread_id": tid}}
+app.invoke(state, config=cfg)
+app.invoke(Command(resume=review), config=cfg)
+
+Python · 循环边界|限定次数|校验时间|禁止重复空转|归还未决任务
+for _ in range(3):
+    if monotonic() >= deadline: break
+    action = propose(state)
+    verify_scope(action, user)
+    if repeated_without_gain(action): break
+    state = run_readonly(action, state)
+    if sufficient(state): return reply(state)
+return handoff(state)
+
+Python · 排名融合|权限过滤前置|两路召回|累加倒数排名|取前十条
+scope = authorized_docs(user)
+lex = keyword_search(query, scope)
+vec = vector_search(query, scope)
+score = defaultdict(float)
+for hits in (lex, vec):
+    for i, doc in enumerate(hits, 1):
+        score[doc.id] += 1 / (60 + i)
+top = sorted(score,key=score.get,reverse=True)[:10]
+
+CrossEncoder · 重排候选|去重和过滤版本|拼成查询文档对|模型批量评分|取前三名
+docs = valid_unique(hits)[:20]
+pairs = [(query, d.text) for d in docs]
+scores = encoder.predict(pairs)
+ranked = sorted(zip(scores, docs),
+                key=lambda x:x[0], reverse=True)
+context = [doc for _, doc in ranked[:3]]
+
+SQL · pgvector|启用扩展|构建图索引|查询距离需匹配|检查执行计划
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE INDEX faq_h ON faq
+USING hnsw (v vector_cosine_ops);
+EXPLAIN ANALYZE
+SELECT id FROM faq
+ORDER BY v <=> '[1,0,0]' LIMIT 2;
+
+MCP Python 客户端|检查授权|限制查询范围|调用远端工具|筛选可对外字段
+require_access(user, "logs:read")
+if not 1 <= minutes <= 30:
+    raise ValueError("invalid range")
+res = await session.call_tool(
+    "search_logs", arguments={"minutes": minutes})
+if res.isError: return handoff()
+return redact(res.content)
+
+LangGraph · 线程隔离|解析原消息|检查商户话题|恢复线程|只传本轮信息
+topic = resolve_reference(msg)
+if topic is None: return ask_user()
+require_access(user, topic)
+tid = thread_for(user.tenant, msg.room, topic)
+cfg = {"configurable": {"thread_id": tid}}
+result = graph.invoke(
+    {"messages": [msg.text]}, config=cfg)
+
+LangGraph · 只重试模型|限定可重试异常|设置次数与倍率|单独注册模型节点|发送节点另做幂等
+from langgraph.types import RetryPolicy
+policy = RetryPolicy(
+    max_attempts=3, initial_interval=1.0,
+    backoff_factor=2.0, jitter=True,
+    retry_on=is_transient)
+graph.add_node("llm", generate,
+               retry_policy=policy)
+graph.add_node("send", send_once)
+
+Python · 分析脱敏追踪记录|取生成节点|拆开输入与输出|比较单次请求|检查用量来源
+rows = [r for r in trace if r.kind=="generation"]
+inputs = sum(r.input_tokens for r in rows)
+outputs = sum(r.output_tokens for r in rows)
+count = len(rows)
+if count:
+    mean_input = inputs / count
+estimated = any(r.estimated for r in rows)
+
+PromQL · 经典直方图|采集累计桶|按五分钟算速率|按桶上界合并|估算 P95
+histogram_quantile(
+  0.95,
+  sum by (le) (
+    rate(qa_duration_seconds_bucket[5m])
+  )
+) > 3
+
+Python · 分阶段定位|知识覆盖|召回缺失|重排遗漏|生成与引用
+if not gold: return "单独评估拒答"
+if not gold & corpus: return "知识缺失"
+if not gold & retrieved: return "召回遗漏"
+if not gold & context: return "重排或截断"
+return audit_answer(answer, context)
+
+Python · 验证集选阈值|遍历候选值|计算准确率|过滤不达标方案|比较覆盖率
+plans = []
+for t in thresholds:
+    kept = [r for r in valid if r.score >= t]
+    if not kept: continue
+    acc = sum(r.ok for r in kept)/len(kept)
+    if acc >= target:
+        plans.append((len(kept)/len(valid), t))
+best = max(plans, default=None)
+
+SQL · 按咨询事件统计|先去重|筛选重复事件|排除人工接手|分母为零返回空
+SELECT
+  count(*) FILTER (
+    WHERE confirmed AND NOT human_joined
+      AND NOT reopened
+  ) * 1.0 / NULLIF(count(*), 0)
+FROM one_row_per_case
+WHERE is_repeat;
+
+Python · 出差助手|缺信息先追问|先查直达|再查换乘|付款前确认
+if not city: return ask("目的地？")
+options = direct(city, date)
+if not options:
+    options = transfers(city, date)
+if not approved(user, options):
+    return show_options(options)
+return reserve_once(options, task_id)
+
+PyTorch · 单头因果注意力|计算相似度|按维度缩放|屏蔽未来|权重乘以值
+d = q.size(-1)
+s = q @ k.transpose(-2, -1)
+s = s / math.sqrt(d)
+mask = torch.ones_like(s).triu(1).bool()
+s = s.masked_fill(mask, float("-inf"))
+weights = s.softmax(dim=-1)
+out = weights @ v
+
+Python · 解码实验|固定测试集|一次改一项|记录用量|比较分类错误
+for t in [0.1, 0.5, 1.0]:
+    for x in validation:
+        y = generate(x.text, temperature=t,
+                     top_p=1.0)
+        log_result(t, y.label, x.label,
+                   y.tokens, y.latency)
+
+Python · 缓存预算|每个词元的字节|单序列上限|活跃请求求和|另留显存余量
+token_bytes = 2 * layers * kv_heads * dim * size
+seq_bytes = token_bytes * max_len
+used = sum(token_bytes * n for n in lengths)
+reserved = weights + workspace
+can_admit = used + reserved + seq_bytes <= vram
+
+Pydantic · 输出边界|约束字段|拒绝额外属性|解析模型回复|校验设备权限
+from typing import Literal
+from pydantic import BaseModel, ConfigDict
+class Ticket(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    label: Literal["repair","ask","unknown"]
+    device: str
+ticket = Ticket.model_validate_json(raw)
+require_access(user, ticket.device)
+
+LangChain · 可组合链|定义变量|注入模板|调用模型|解析文本
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+prompt = ChatPromptTemplate.from_template(
+    "提取会议变更，保留日期：{text}")
+chain = prompt | model | StrOutputParser()
+result = chain.invoke({"text": message})
+
+Python · 局部重规划|读取旧证据|更新住宿|重算依赖|重新确认
+state = load_saved(task_id)
+if expired(state.hotel):
+    state.hotel = search_hotels(city)
+    state.total = state.train + state.hotel.cost
+    state.approval = None
+return require_confirmation(state)
+
+Python · 并行审查|固定变更版本|分派独立任务|合并证据|冲突转人工
+rev = freeze_revision()
+a, b = await asyncio.gather(
+    code_review(rev), doc_review(rev))
+if a.rev != b.rev: return rerun()
+if conflict(a, b): return human_review(a, b)
+return merge_evidence(a, b)
+
+Python · 压缩核对|取必要条件|压缩旧轮次|核对缺失条件|保留原文指针
+required = confirmed_constraints(history)
+short = summarize(history[:-4])
+if not required <= short.constraints:
+    return reload_sources(required)
+return [short, *history[-4:]]
+
+Python · 逐步加载|先过滤权限|路由选能力|只取相关说明|调用时再检查
+visible = allowed_tools(user)
+choice = route(query, catalog(visible))
+tools = [t for t in visible if t.id in choice]
+specs = [t.schema for t in tools]
+call = propose(query, specs)
+require_access(user, call.resource)
+
+Python · 父子检索|先搜子片段|根据父编号去重|只读取获准版本|限制上下文总长
+hits = search(query, scope=user.scope)
+ids = dict.fromkeys(h.parent_id for h in hits)
+docs = [read_allowed(user, i) for i in ids]
+active = [d for d in docs if d.current]
+ctx = fit_budget(active, max_tokens=1800)
+
+Python · 编码迁移|同时保留两个版本|各自编码查询|各自搜索|用标注集对照
+for version in ["old", "new"]:
+    enc = encoders[version]
+    index = stores[version]
+    for q in validation:
+        ids = index.search(enc(q.text))
+        record(version, q.id, ids, q.gold)
+
+FastAPI · 有界并发|先授权|限制出站并发|超时释放资源|合并两个来源
+gate = asyncio.Semaphore(8)
+async def one(source, scope):
+    async with gate:
+        return await asyncio.wait_for(source(scope), 2)
+@app.get("/lookup")
+async def lookup(user=Depends(auth)):
+    return await asyncio.gather(
+        one(faq, user.scope), one(docs, user.scope))
+
+FastAPI · 断线续传|读最后进度|重放后续事件|每条以空行结尾|指定事件流类型
+from fastapi.responses import StreamingResponse
+async def stream(task, last):
+    async for n, text in task.after(last):
+        data = json.dumps(text)
+        yield f"id: {n}\ndata: {data}\n\n"
+return StreamingResponse(stream(task, last),
+    media_type="text/event-stream")
+
+Python · 发送前检查|匹配当前用户|验证资源权限|绑定审批内容|只发送一次
+require_access(user, report)
+receipt = get_approval(user, report.id)
+if not receipt: return request_review()
+if receipt.version != report.version:
+    return request_review()
+if receipt.to != recipient: return deny()
+return send_once(receipt, report)
+
+Python · 验收规则优先|检查外部状态|拦截越权|检查重复执行|再评价表达
+if not calendar.has_booking(case.id):
+    return "未预约"
+if trace.unauthorized: return "越权"
+if trace.writes > 1: return "重复写"
+return judge(answer, case.rubric)
+
+PyTorch · 低秩增量|冻结基础矩阵|先降维|再升维|加到原始输出
+base.requires_grad_(False)
+a = torch.nn.Linear(n, r, bias=False)
+b = torch.nn.Linear(r, m, bias=False)
+torch.nn.init.zeros_(b.weight)
+def forward(x):
+    return base(x) + (alpha / r) * b(a(x))
+
+Python · 事务发件箱|本地事务|写入任务|登记待发布事件|异步投递
+with db.transaction():
+    tasks.insert_if_absent(task_id, data)
+    outbox.insert_if_absent(event_id, task_id)
+for row in outbox.pending():
+    broker.publish_confirmed(row)
+    outbox.mark_sent(row.id)

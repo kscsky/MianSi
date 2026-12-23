@@ -1,0 +1,48 @@
+异步等待 · 两个独立来源
+import asyncio
+async def read(name):
+    await asyncio.sleep(.01)
+    return name ## "read → coroutine" ## 用异步睡眠模拟网络等待，协程挂起时，事件循环可以切换到其他任务
+async def main():
+    a, b = read("知识库"), read("工单")
+    return await asyncio.gather(a,b) ## "gather(a, b)" ## 创建两个协程，交给聚合函数一起调度，不要先等第一个执行结束
+rows = asyncio.run(main()) ## rows ## 运行事件循环，等两个任务都完成，结果按传入顺序排列
+print(len(rows)) ## len(rows) ## 两个来源都返回了，真实请求还要加超时、限流和取消处理
+
+事件流 · 按最后编号恢复
+events = [(1,"接收"),(2,"查询"),(3,"完成")] ## len(events) ## 服务端保留三条按序编号的事件
+last = 1
+todo = [(n,v) for n,v in events if n > last] ## todo ## 客户端已处理第一条，重连只补第二条和第三条
+n,v = todo[0]
+frame = f"id: {n}\ndata: {v}\n\n" ## repr(frame) ## 组装事件帧，编号与数据各占一行，末尾多一个换行作为边界
+print(frame.endswith("\n\n")) ## frame.endswith("\n\n") ## 检查帧尾，客户端读到空行才把这条事件交给业务处理
+
+写操作校验 · 只模拟决策
+request = ("send", "report", 8) ## request ## 请求发送报告第八版，动作和内容版本必须绑定
+approved = ("send", "report", 7) ## approved ## 用户上一次确认的却是第七版
+allowed = {"read", "send"}
+can = request[0] in allowed and request == approved ## can ## 虽有发送权限，当前请求与确认记录不一致，所以不能执行
+print("执行" if can else "重新确认") ## "执行" if can else "重新确认" ## 返回重新确认，实际审批还要包含身份、收件人、内容摘要和有效期
+
+稳定性评测 · 假设各次独立
+p, k = .8, 3 ## p ## 单次成功概率为八成，允许重复尝试三次
+failed = (1-p)**k ## round(failed,3) ## 三次一起失败，概率是零点二的三次方
+once = 1-failed ## round(once,3) ## 一减全部失败，就是至少一次成功，约百分之九十九点二
+every = p**k
+print(round(every,3)) ## round(every,3) ## 要求每次都成功，就变成零点八的三次方，只有百分之五十一点二
+
+LoRA · 一层的可训练参数量
+m,n,r = 1000,1000,8 ## r ## 输入输出维度都是一千，低秩增量的秩取八
+base = m*n ## base ## 原矩阵有一百万个参数，训练时冻结这部分
+extra = m*r + r*n ## extra ## 两个低秩矩阵分别有八千个参数，总共一万六千
+print(f"{extra/base:.1%}") ## f"{extra/base:.1%}" ## 相对原矩阵是百分之一点六，和整个模型的显存节省比例不是一回事
+
+重复投递 · 进程内去重演示
+deliveries = ["t1","t1","t2"] ## deliveries ## 队列收到三个投递，其中第一项被重复发送
+done = set()
+runs = 0 ## runs ## 用空集合保存处理过的业务键，用计数器记录实际执行次数
+for task in deliveries:
+    if task in done: continue
+    runs += 1
+    done.add(task) ## sorted(done) ## 第二次收到相同键就跳过，最终只有两个不同的任务完成
+print(runs) ## runs ## 这里演示的是去重逻辑，进程重启会丢失集合，线上要把业务结果和去重键一起持久化

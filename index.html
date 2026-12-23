@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MianSi · AI Agent 面试图解 99 讲</title>
+<link rel="stylesheet" href="assets/player.css">
+</head>
+<body class="paused">
+
+<!-- ===== HOME / 99-CHAPTER CATALOG ===== -->
+<div id="catalog-view">
+  <nav class="cat-nav">
+    <div class="cat-nav-inner">
+      <div class="brand">
+        <span class="brand-dot">MS</span>
+        <span>Agent 面试图解<small>99 CHAPTERS · V3</small></span>
+      </div>
+      <div class="nav-actions">
+        <button class="cmdk-trigger" id="btn-cmdk"><span>搜索知识点 / 面试题</span><kbd>Ctrl K</kbd></button>
+        <button class="nav-pill" id="btn-random">🎲 随机抽一题</button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div>
+      <div class="hero-kicker">● HTML 动态图解 · 感性 + 理性 + 代码 + TTS</div>
+      <h1>AI Agent 面试图解 99 讲</h1>
+      <p class="hero-comment">
+        // 8 大专题 × 99 章 · 总时长约 334 分钟 · 晓晓中文配音<br>
+        // 每章先用生活例子让你秒懂，再讲公式原理、跑真 Python、最后给带代码的面试主答与两轮追问
+      </p>
+      <div class="hero-ctas">
+        <button class="btn-hero" id="btn-start-learn">▶ 继续 / 开始学习</button>
+        <a class="btn-ghost" href="#cat-toolbar-anchor" style="text-decoration:none">浏览全部 99 章 ↓</a>
+        <a class="btn-ghost" href="牛客80题对照.md" target="_blank" style="text-decoration:none">牛客对照表 ↗</a>
+      </div>
+      <div class="hero-progress">
+        <div class="prog-track"><div class="prog-fill" id="hero-prog-fill"></div></div>
+        <span id="hero-prog-text">已学 0 / 99 章</span>
+      </div>
+    </div>
+
+    <div class="hero-toy">
+      <div class="toy-head">
+        <b>交互预览 · ReAct 最小闭环</b>
+        <span class="toy-badge">点下一步看状态流转</span>
+      </div>
+      <div class="toy-steps" id="toy-steps"></div>
+      <div class="toy-code" id="toy-code"></div>
+      <div class="toy-foot">
+        <span id="toy-msg"></span>
+        <div class="toy-btns">
+          <button id="toy-reset">重置</button>
+          <button id="toy-next">下一步 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cat-toolbar" id="cat-toolbar-anchor">
+    <div class="toolbar-box">
+      <div class="track-tabs" id="track-tabs"></div>
+      <div class="filter-right">
+        <input id="search-input" class="search-input" type="search" placeholder="搜索章号 / 关键词（如 GQA）">
+        <button class="filter-chip" id="filter-star">★ 待复习</button>
+        <button class="filter-chip" id="filter-todo">未学</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="cat-grid" id="cat-grid"></section>
+</div>
+
+<!-- ===== FULL-VIEWPORT HTML-AS-VIDEO PLAYER ===== -->
+<div id="player-view" hidden>
+  <div class="stage-wrap">
+    <div id="stage">
+      <div class="stage-hud">
+        <div class="hud-left">
+          <button class="hud-btn" id="hud-back">← 99 章目录</button>
+          <span class="hud-badge" id="hud-badge">L01 · 1 / 99</span>
+          <span class="hud-track" id="hud-track"></span>
+        </div>
+        <div class="hud-right">
+          <button class="hud-btn" id="hud-exam">模拟面试</button>
+          <button class="hud-btn" id="hud-star">☆ 待复习</button>
+          <button class="hud-btn" id="hud-notes">讲义</button>
+          <button class="hud-btn" id="hud-dl">下载 .py</button>
+        </div>
+      </div>
+
+      <div class="scene-head">
+        <div class="scene-num" id="scene-num">1</div>
+        <h2 class="scene-title" id="scene-title"></h2>
+        <span class="scene-tag" id="scene-tag"></span>
+      </div>
+
+      <div class="scene-body" id="scene-body"></div>
+
+      <div class="sub-wrap"><div id="subtitle"></div></div>
+
+      <!-- Opening Poster Overlay -->
+      <div id="poster">
+        <div class="poster-box">
+          <span class="poster-kicker" id="poster-kicker"></span>
+          <h1 id="poster-title"></h1>
+          <p class="poster-q" id="poster-q"></p>
+          <div class="poster-meta" id="poster-meta"></div>
+          <div>
+            <button class="poster-go" id="poster-go">▶ 开始播放讲解</button>
+            <button class="poster-back" id="poster-back">返回目录</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="cinema-bar">
+    <div class="scene-pills" id="scene-pills"></div>
+    <div class="seek-row">
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="播放进度">
+      <div class="seek-ticks" id="seek-ticks"></div>
+    </div>
+    <div class="ctrl-row">
+      <div class="ctrl-left">
+        <button class="ctrl-btn" id="prev-ch" title="上一章">⏮ 上章</button>
+        <button class="ctrl-btn primary" id="play-btn">▶ 播放</button>
+        <button class="ctrl-btn" id="next-ch" title="下一章">下章 ⏭</button>
+        <span id="clock">0:00 / 0:00</span>
+      </div>
+      <div class="ctrl-right">
+        <select class="ctrl-sel" id="speed-sel" aria-label="播放速度">
+          <option value="0.8">0.8×</option>
+          <option value="1" selected>1.0×</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5×</option>
+          <option value="1.8">1.8×</option>
+          <option value="2">2.0×</option>
+        </select>
+        <button class="ctrl-btn" id="mute-btn" title="静音">🔊</button>
+        <button class="ctrl-btn" id="auto-btn">连播 ✓</button>
+        <button class="ctrl-btn" id="fs-btn" title="全屏 F">⛶</button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- Notes Dialog -->
+<dialog id="notes-modal">
+  <div class="modal-head">
+    <b id="notes-title">完整讲义</b>
+    <button class="modal-close" id="notes-close">关闭 ×</button>
+  </div>
+  <div class="modal-body" id="notes-body"></div>
+</dialog>
+
+<!-- Ctrl+K Command Palette -->
+<dialog id="cmdk-modal">
+  <input id="cmdk-input" class="cmdk-input" placeholder="输入章号、技术词或问题关键词（如 RoPE / Text2SQL / ERP 问答）…">
+  <div class="cmdk-list" id="cmdk-list"></div>
+  <div style="padding:8px 16px;font:12px var(--mono);color:#64748b;display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.08)">
+    <span>↑↓ 浏览 · 点击直达播放</span>
+    <button id="cmdk-close" style="color:#93a0bf">Esc 关闭</button>
+  </div>
+</dialog>
+
+<script src="data/chapters.js"></script>
+<script src="assets/diagrams.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

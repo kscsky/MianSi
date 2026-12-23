@@ -1,0 +1,109 @@
+动态路由 · 用规则模拟模型的提议
+goal = {"city": "杭州", "direct": False} ## goal["city"] ## 目标城市已经确认，直达车次查询结果为假
+def choose(g):
+    if not g["city"]: return "ask"
+    if not g["direct"]: return "transfer"
+    return "show" ## choose(goal) ## 第一条判断不成立，第二条命中，所以选择查询换乘方案
+tools = {"transfer": "上海换乘"}
+plan = tools.get(choose(goal)) ## plan ## 在允许的工具表里执行动作，这里用一条固定记录模拟接口结果
+confirmed = False
+print(plan if confirmed else "待确认") ## "待确认" ## 虽然模型已经有建议，用户还没有确认，所以不能直接出票
+
+单头注意力 · 一维缩放后分数
+from math import exp, log
+logits = [0, log(3)] ## [round(n,2) for n in logits] ## 为了方便手算，取零和三的自然对数作为两个位置的匹配分数
+e = [exp(x) for x in logits]
+w = [x / sum(e) for x in e] ## [round(x,2) for x in w] ## 取指数后除以总和，这就是两个位置的归一化权重
+v = [2, 6]
+parts = [a*b for a,b in zip(w,v)] ## [round(x,2) for x in parts] ## 把权重分别乘以对应的值，得到零点五和四点五
+print(round(sum(parts),2)) ## round(sum(parts),2) ## 求和得到五，这是一个注意力头在该位置的输出，不是下一个词的概率
+
+温度与核采样 · 概率已经降序
+p = [.6, .3, .1]
+temp = .5 ## temp ## 已知三个概率，温度设为零点五，可以在概率空间用幂运算演示
+raw = [x**(1/temp) for x in p]
+q = [x/sum(raw) for x in raw] ## [round(x,3) for x in q] ## 每个概率先平方，再除以总和，最高概率从六成提高到约七成八
+keep = []
+for x in q:
+    keep.append(x)
+    if sum(keep) >= .8: break ## len(keep) ## 从前往后累加，第一项还不够八成，要再拿第二个
+print([round(x/sum(keep),2) for x in keep]) ## [round(x/sum(keep),2) for x in keep] ## 在留下的两个候选之间重新归一化，得到八成和两成
+
+KV Cache · 单序列显存估算
+layers, heads, width = 32, 8, 128 ## heads ## 这里的八是键值头数量，不能直接套用查询头的数量
+bytes_each = 2
+token = 2 * layers * heads * width * bytes_each ## token ## 最前面的二表示键和值，最后乘每个元素的字节数，得到每个词元的字节开销
+seq = token * 4096 / 1024**2 ## seq ## 乘四千零九十六并换成二进制兆字节，得到五百一十二
+print(seq * 8 / 1024) ## seq*8/1024 ## 八条同样长的序列约占四个二进制吉字节，还没计算模型权重
+
+结构化输出 · 解析和授权
+import json
+raw = '{"label":"repair","device":"M2"}' ## raw ## 假设模型给出一条格式正确的报修申请
+obj = json.loads(raw)
+labels = {"repair","ask","unknown"} ## obj["label"] ## 解析以后得到报修标签，先检查它是不是允许的枚举之一
+valid = obj.get("label") in labels
+owned = {"M1", "M3"} ## valid ## 枚举校验通过，但后台记录显示当前用户只管理一号和三号设备
+ok = valid and obj.get("device") in owned
+print(ok) ## ok ## 二号设备不属于该用户，所以最终拒绝写入，格式正确不代表有权限
+
+组合链 · 纯 Python 接口示意
+def prompt(x):
+    return "摘要：" + x.strip() ## prompt(" 会议 ") ## 第一个函数清理输入并套用模板，得到一条模型消息
+def fake_llm(msg):
+    return {"text": msg + "改至周二"} ## fake_llm(prompt("会议"))["text"] ## 用假模型隔离网络变量，它返回的是对象而不是字符串
+def parse(obj):
+    return obj["text"].split("：")[-1] ## parse(fake_llm(prompt("会议"))) ## 解析器先读取文本字段，再去掉提示前缀
+x = " 会议 "
+for step in [prompt, fake_llm, parse]:
+    x = step(x)
+print(x) ## x ## 把三个函数顺序组合，前一步输出就是下一步输入，最终只剩摘要正文
+
+依赖调度 · 拓扑执行
+deps = {"车次":set(), "酒店":set(),
+        "预算":{"车次","酒店"}} ## sorted(deps["预算"]) ## 预算有两个前置任务，车次和酒店可以先独立执行
+done = set()
+def ready():
+    return sorted(k for k,v in deps.items()
+                  if v <= done and k not in done) ## ready() ## 筛选所有前置任务已完成且自己尚未完成的步骤
+done.update(ready()) ## ready() ## 模拟第一批成功，重新计算可执行集合，预算节点现在才就绪
+done.update(ready())
+print(len(done) == len(deps)) ## len(done)==len(deps) ## 对比完成数和任务数，如果有剩余却没有可执行项，就需要检查依赖
+
+并行协作 · 关键路径估算
+work = [4, 6, 3] ## work ## 三项独立审查分别耗时四秒、六秒、三秒
+serial = sum(work) ## serial ## 单个执行者顺序处理，忽略其他开销，共十三秒
+dispatch, merge = 2, 3
+parallel = dispatch + max(work) + merge ## parallel ## 资源足够时并行等待最慢一项，再加派发和合并，总共十一秒
+print(serial - parallel) ## serial-parallel ## 实际只省了两秒，如果新的沟通开销超过两秒，拆分就没有延迟优势
+
+压缩校验 · 检查关键约束
+required = {"不选周五","预算500"} ## sorted(required) ## 把已经确认的硬约束独立存储，不让模型摘要成为唯一依据
+summary = {"周五发货","预算500"} ## sorted(summary) ## 这是一份故意构造的错误摘要，漏了一个否定词
+missing = required - summary ## sorted(missing) ## 用规范化字段做集合差，找出摘要丢掉的不选周五
+decision = "回查原文" if missing else "继续"
+print(decision) ## decision ## 发现缺失就回到原始消息核实，实际系统还要校验字段冲突和版本
+
+按需加载 · 先授权后匹配
+tools = {"库存查询":900, "调拨":1200,
+         "盘点":1100} ## sum(tools.values()) ## 三份工具说明合计三千两百个词元，这里是模拟的长度
+allowed = {"库存查询","盘点"} ## sorted(allowed) ## 服务端先取用户能访问的工具集合，调拨不在里面
+need = {"库存查询","调拨"}
+chosen = allowed & need ## sorted(chosen) ## 路由建议了两个动作，跟授权取交集，只剩库存查询
+print(sum(tools[k] for k in chosen)) ## sum(tools[k] for k in chosen) ## 这一轮只加载九百个词元的参数说明，执行时依然要重新检查授权
+
+父子切片 · 命中后补全例外
+parent = {"P1":"车费可报。私人出行除外。"} ## parent["P1"] ## 先保存带例外条件的完整父段落
+chunks = [("P1", s) for s in
+          parent["P1"].split("。") if s] ## len(chunks) ## 简化示例按句号切开，每个子片段都带上父编号
+hits = [pid for pid,s in chunks if "车费" in s] ## hits ## 检索车费时只有第一句命中，单独拿这句话会漏掉限制
+context = [parent[i] for i in dict.fromkeys(hits)]
+print(context[0]) ## context[0] ## 根据编号去重并取回完整内容，回答时才能同时看到例外条款
+
+余弦相似度 · 长度影响
+from math import hypot
+q, a, b = (1,0), (1,0), (10,1) ## b ## 查询沿横轴，乙的长度更大但方向略有偏移
+def dot(x,y):
+    return sum(i*j for i,j in zip(x,y)) ## (dot(q,a),dot(q,b)) ## 逐维相乘求和，甲得到一，乙得到十
+def cos(x,y):
+    return dot(x,y)/(hypot(*x)*hypot(*y)) ## (cos(q,a),round(cos(q,b),4)) ## 再除以两边的长度，甲等于一，乙略小于一
+print(cos(q,a) > cos(q,b)) ## cos(q,a)>cos(q,b) ## 对比结果发生反转，使用前还需要处理零向量和模型的度量约定

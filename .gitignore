@@ -1,0 +1,16 @@
+# Legacy v2 cache & build artifacts (do not publish to GitHub Pages)
+.audio/
+.build/
+
+# Python cache
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# TTS raw boundary metadata & temp files (already compiled into data/chapters.js)
+audio/*.json
+audio/*.part
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
