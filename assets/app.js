@@ -512,7 +512,34 @@
     renderedKey = ''; updateFrame();
   };
 
-  $('play-btn').onclick = () => isPlaying() ? pauseNow() : playNow();
+  let toastTimer = null;
+  function flashToast(label) {
+    let el = $('play-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'play-toast';
+      $('stage').appendChild(el);
+    }
+    el.textContent = label;
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 560);
+  }
+  function togglePlay(showToast = false) {
+    if (isPlaying()) { pauseNow(); if (showToast) flashToast('Ⅱ 暂停'); }
+    else { playNow(); if (showToast) flashToast('▶ 播放'); }
+  }
+
+  $('play-btn').onclick = () => togglePlay(false);
+  $('stage').addEventListener('dblclick', e => {
+    if ($('player-view').hidden || $('notes-modal').open || $('cmdk-modal').open) return;
+    if (e.target.closest('button, a, input, select, .ide-copy, .snap-card, .diagram-opts, .hud-left, .hud-right')) return;
+    if (examMode && sceneIdx >= 4 && !examRevealed) return;
+    window.getSelection?.().removeAllRanges?.();
+    togglePlay(true);
+  });
   $('prev-ch').onclick = () => curIdx > 0 && openChapter(D[curIdx - 1].id, isPlaying());
   $('next-ch').onclick = () => curIdx < D.length - 1 && openChapter(D[curIdx + 1].id, isPlaying());
   $('seek').oninput = e => seekTo((e.target.value / 1000) * totalDur());
